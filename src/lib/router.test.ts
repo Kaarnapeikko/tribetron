@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { browserLocation } from '../browser';
-import { BATTLE_ROUTES, HUB_ROUTES, PLACEHOLDER_ROUTES, Router, buildHash, memoryLocation, parseHash } from './router.svelte';
+import { BATTLE_ROUTES, HUB_ROUTES, MINIGAME_ROUTES, Router, buildHash, memoryLocation, parseHash } from './router.svelte';
 
 test('parses path and query', () => {
   expect(parseHash('#/botinfo?type=hunter')).toEqual({ path: '/botinfo', params: { type: 'hunter' } });
@@ -8,7 +8,7 @@ test('parses path and query', () => {
   expect(buildHash('/sellorrepair', { bot: '2' })).toBe('#/sellorrepair?bot=2');
 });
 
-test.each([...HUB_ROUTES, ...BATTLE_ROUTES, ...PLACEHOLDER_ROUTES])('knows the route %s', (path) => {
+test.each([...HUB_ROUTES, ...BATTLE_ROUTES, ...MINIGAME_ROUTES])('knows the route %s', (path) => {
   const router = new Router(memoryLocation('#' + path));
   expect(router.path).toBe(path);
 });

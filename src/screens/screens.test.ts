@@ -67,10 +67,15 @@ test('unknown hash redirects to main', () => {
   expect(screen.getByRole('button', { name: 'New Campaign' })).toBeTruthy();
 });
 
-test('routes of later phases render a placeholder that links back', async () => {
-  const { router } = setup('#/pairs');
-  await fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }));
-  expect(router.path).toBe('/');
+test.each(['pairs', 'venture', 'conquest', 'chess'])('mini-game route %s without a player goes back to main', async (name) => {
+  const { router } = setup('#/' + name);
+  await waitFor(() => expect(router.path).toBe('/'));
+});
+
+test('victory route renders the victory screen', () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  setup('#/victory');
+  expect(screen.getByText('Victory!')).toBeTruthy();
 });
 
 test('hub routes without a player go back to main', async () => {
@@ -208,4 +213,14 @@ test('music toggle swaps the icon', async () => {
   await fireEvent.click(button);
   expect(pause).toHaveBeenCalled();
   expect(icon.getAttribute('src')).toBe('img/soundOn.png');
+});
+
+test('right click on an enemy bot opens its info without the browser menu', async () => {
+  const { router } = await startCampaign();
+  const bot = document.querySelector('[aria-label="hunter"]')!;
+  const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+  bot.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+  expect(router.path).toBe('/botinfo');
+  expect(router.params.type).toBe('hunter');
 });

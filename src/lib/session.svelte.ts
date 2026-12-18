@@ -228,6 +228,11 @@ export class Session {
     this.setMoney(this.money - price);
   }
 
+  /** Pays a reward to the player, as the legacy mini-games did with `Player.getPlayer().money += reward`. */
+  addMoney(amount: number): void {
+    this.setMoney(this.money + amount);
+  }
+
   private setMoney(amount: number): void {
     this.money = amount;
     if (this.player) this.player.money = amount;

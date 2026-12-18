@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import NumberPicker from '../components/NumberPicker.svelte';
   import BattleBoard from '../components/BattleBoard.svelte';
   import SpeedButtons from '../components/SpeedButtons.svelte';
   import { createAutoPlay } from '../lib/autoplay.svelte';
@@ -97,10 +98,8 @@
   <div class="row rumble-input-number-group form-inline">
     {#each fields as field (field.key)}
       <div class="form-group">
-        <label class="aria-label">
-          {field.label}
-          <input type="number" min={field.min} max={field.max} step="1" bind:value={options[field.key]} />
-        </label>
+        <span class="aria-label">{field.label}</span>
+        <NumberPicker label={field.label} min={field.min} max={field.max} step={1} bind:value={options[field.key]} />
       </div>
     {/each}
   </div>

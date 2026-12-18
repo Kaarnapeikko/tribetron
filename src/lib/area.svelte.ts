@@ -1,6 +1,7 @@
 import PF from 'pathfinding';
 import { getGameSpeed } from './settings';
 import type { Trap } from './trap';
+import type { Loot } from './loot';
 import type { Robot } from './types';
 
 /** Schedules a callback after a delay in milliseconds. Injected so tests need no real timers. */
@@ -31,7 +32,7 @@ function isDefined<T>(value: T | null | undefined): value is T {
 export class Area {
   robot = $state.raw<Robot | null>(null);
   trap = $state.raw<Trap | null>(null);
-  loot = $state.raw<unknown>(null);
+  loot = $state.raw<Loot | null>(null);
   explosion = $state(false);
   bigExplosion = $state(false);
   nuke = $state<boolean | undefined>(false);
@@ -84,7 +85,7 @@ export class Area {
     this.trap = trap ?? null;
   }
 
-  setLoot(loot: unknown): void {
+  setLoot(loot: Loot | null): void {
     this.loot = loot;
   }
 
