@@ -35,9 +35,15 @@ declare module 'jschessrulz' {
     isMovable(x: number, y: number): boolean;
     canSetSelected(x: number, y: number): boolean;
     setSelected(x: number, y: number): void;
-    isStaleMate: boolean;
-    isCheckMate: boolean;
-    isGameOver: boolean;
+    selected?: Position;
+    getBlackPieces(): number[];
+    getWhitePieces(): number[];
+    isStaleMate(): boolean;
+    isCheckMate(): boolean;
+    isInsufficientMaterial(): boolean;
+    isThreefoldRepetition(): boolean;
+    isOverMoveLimit(): boolean;
+    isGameOver(): boolean;
   }
 
   export const Piece: {

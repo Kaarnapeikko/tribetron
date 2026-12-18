@@ -9,16 +9,20 @@
   import { Sound } from './lib/sound.svelte';
   import Battle from './screens/Battle.svelte';
   import BotInfo from './screens/BotInfo.svelte';
+  import Chess from './screens/Chess.svelte';
+  import Conquest from './screens/Conquest.svelte';
   import CustomBattle from './screens/CustomBattle.svelte';
   import Game from './screens/Game.svelte';
   import Help from './screens/Help.svelte';
   import LevelUp from './screens/LevelUp.svelte';
   import Main from './screens/Main.svelte';
-  import Placeholder from './screens/Placeholder.svelte';
+  import Pairs from './screens/Pairs.svelte';
   import Player from './screens/Player.svelte';
   import Rumble from './screens/Rumble.svelte';
   import SellOrRepair from './screens/SellOrRepair.svelte';
   import Shop from './screens/Shop.svelte';
+  import Venture from './screens/Venture.svelte';
+  import Victory from './screens/Victory.svelte';
 
   interface Props {
     router?: Router;
@@ -70,8 +74,16 @@
         <CustomBattle />
       {:else if router.path === '/rumble'}
         <Rumble />
-      {:else}
-        <Placeholder />
+      {:else if router.path === '/pairs'}
+        <Pairs />
+      {:else if router.path === '/venture'}
+        <Venture />
+      {:else if router.path === '/conquest'}
+        <Conquest />
+      {:else if router.path === '/victory'}
+        <Victory />
+      {:else if router.path === '/chess'}
+        <Chess />
       {/if}
     {/key}
   </div>

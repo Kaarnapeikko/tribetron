@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { fade } from 'svelte/transition';
+  import { motionDuration } from '../lib/actions';
   import type { Area, AreaMap } from '../lib/area.svelte';
   import type { Robot } from '../lib/robots/robot.svelte';
 
@@ -7,9 +9,11 @@
     /** Marks areas the player can click with the touchable cursor. */
     actionPossible?: (area: Area) => boolean;
     onAreaClick?: (area: Area) => void;
+    /** Marks free areas the player may step to with the highlighted floor (venture). */
+    isClickable?: (area: Area) => boolean;
   }
 
-  const { map, actionPossible = () => false, onAreaClick }: Props = $props();
+  const { map, actionPossible = () => false, onAreaClick, isClickable = () => false }: Props = $props();
 
   const rows = $derived(Array.from({ length: map.height }, (_, y) => map.getAreasByRow(y)));
 
@@ -26,7 +30,7 @@
         {#each areas as area (area.xCoord)}
           {@const bot = botOf(area)}
           <td
-            class={[area.isWall ? 'wall' : 'floor', actionPossible(area) && 'touchable']}
+            class={[area.isWall ? 'wall' : isClickable(area) ? 'floor-clickable' : 'floor', actionPossible(area) && 'touchable']}
             onclick={() => onAreaClick?.(area)}
           >
             {#if bot}
@@ -40,9 +44,10 @@
                   style="width:{bot.calculatePercentageOfHealth()}%;"
                 ></div>
               </div>
-              {#if bot.damaged > 0}<img class="hit" src="img/hit.png" alt="" />{/if}
-              {#if bot.beingHealed}<img class="heal" src="img/repair.png" alt="" />{/if}
+              {#if bot.damaged > 0}<img class="hit" src="img/hit.png" alt="" out:fade={{ duration: motionDuration(300) }} />{/if}
+              {#if bot.beingHealed}<img class="heal" src="img/repair.png" alt="" out:fade={{ duration: motionDuration(300) }} />{/if}
             {/if}
+            {#if area.loot}<div class="loot {(area.loot as { cssName: string }).cssName}"></div>{/if}
             {#if area.trap}<div class="trap {area.trap.trapType.cssName}"></div>{/if}
             {#if area.explosion}
               <img class={['explosion', area.bigExplosion && 'explosion_big']} src="img/explosion.png" alt="" />
