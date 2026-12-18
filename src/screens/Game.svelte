@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { infoClick } from '../lib/actions';
   import { getRouter } from '../lib/router.svelte';
   import { getSession } from '../lib/session.svelte';
 
@@ -37,8 +38,7 @@
     return type === 'unknown' ? type : type + '_enemy';
   }
 
-  function openBotInfo(event: MouseEvent, type: string): void {
-    event.preventDefault();
+  function openBotInfo(type: string): void {
     router.navigate('/botinfo', { type });
   }
 
@@ -66,7 +66,7 @@
               class="robot-small {bot.type.typeName}"
               role="img"
               aria-label={bot.type.typeName}
-              oncontextmenu={(event) => openBotInfo(event, bot.type.typeName)}
+              use:infoClick={() => openBotInfo(bot.type.typeName)}
             ></span>
           {/each}
         </div>
@@ -87,7 +87,7 @@
                 class="robot-small {enemyBotClass(type)}"
                 role="img"
                 aria-label={type}
-                oncontextmenu={(event) => openBotInfo(event, type)}
+                use:infoClick={() => openBotInfo(type)}
               ></span>
             {/each}
           </div>

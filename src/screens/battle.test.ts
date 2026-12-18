@@ -231,7 +231,9 @@ test('rumble validates the map options before it starts', async () => {
   prepare();
   const { container } = render(Rumble, {});
   await fireEvent.click(screen.getByRole('button', { name: 'Show Map Options' }));
-  await fireEvent.input(screen.getByLabelText('Map width'), { target: { value: '5' } });
+  const narrower = screen.getByRole('button', { name: 'Decrease Map width' });
+  for (let i = 0; i < 10; i++) await fireEvent.click(narrower);
+  expect(screen.getByRole('spinbutton', { name: 'Map width' }).textContent).toBe('5');
   await fireEvent.click(screen.getByRole('button', { name: 'New Game' }));
   expect(container.textContent).toContain('Map is too small for robots and traps.');
   expect(container.querySelector('table.game')).toBeNull();
