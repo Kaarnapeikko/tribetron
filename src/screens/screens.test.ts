@@ -68,7 +68,7 @@ test('unknown hash redirects to main', () => {
 });
 
 test('routes of later phases render a placeholder that links back', async () => {
-  const { router } = setup('#/battle');
+  const { router } = setup('#/pairs');
   await fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }));
   expect(router.path).toBe('/');
 });

@@ -3,17 +3,20 @@
   import { browserLocation } from './browser';
   import SoundToggle from './components/SoundToggle.svelte';
   import { createRobotRegistry } from './lib/robots/registry';
-  import { noGraphics } from './lib/robots/graphics';
+  import { graphics } from './lib/graphics';
   import { Router, setRouter } from './lib/router.svelte';
   import { Session, setSession } from './lib/session.svelte';
   import { Sound } from './lib/sound.svelte';
+  import Battle from './screens/Battle.svelte';
   import BotInfo from './screens/BotInfo.svelte';
+  import CustomBattle from './screens/CustomBattle.svelte';
   import Game from './screens/Game.svelte';
   import Help from './screens/Help.svelte';
   import LevelUp from './screens/LevelUp.svelte';
   import Main from './screens/Main.svelte';
   import Placeholder from './screens/Placeholder.svelte';
   import Player from './screens/Player.svelte';
+  import Rumble from './screens/Rumble.svelte';
   import SellOrRepair from './screens/SellOrRepair.svelte';
   import Shop from './screens/Shop.svelte';
 
@@ -25,7 +28,7 @@
   const props: Props = $props();
   const router = untrack(() => props.router ?? new Router(browserLocation));
   const session = untrack(
-    () => props.session ?? new Session({ registry: createRobotRegistry({ graphics: noGraphics }) }),
+    () => props.session ?? new Session({ registry: createRobotRegistry({ graphics }) }),
   );
 
   setRouter(router);
@@ -61,6 +64,12 @@
         <BotInfo />
       {:else if router.path === '/help'}
         <Help />
+      {:else if router.path === '/battle'}
+        <Battle />
+      {:else if router.path === '/custombattle'}
+        <CustomBattle />
+      {:else if router.path === '/rumble'}
+        <Rumble />
       {:else}
         <Placeholder />
       {/if}

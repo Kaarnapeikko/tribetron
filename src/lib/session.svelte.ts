@@ -65,6 +65,14 @@ export class Session {
     return this.deps.registry.getTypesAsObjects();
   }
 
+  get botTypeNames(): string[] {
+    return this.deps.registry.getTypeNames();
+  }
+
+  createRobot(type: RobotType): Robot {
+    return this.deps.registry.createRobot(type);
+  }
+
   getDetails(type: RobotType): string[] {
     return this.deps.registry.getDetails(type);
   }
