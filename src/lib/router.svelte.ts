@@ -9,11 +9,9 @@ export interface LocationAdapter {
 }
 
 export const HUB_ROUTES = ['/', '/game', '/shop', '/player', '/levelup', '/sellorrepair', '/botinfo', '/help'] as const;
-/** Routes of screens that are ported in Phase 4b. They render a placeholder that links back to the hub. */
+export const BATTLE_ROUTES = ['/rumble', '/battle', '/custombattle'] as const;
+/** Routes of screens that are not ported yet. They render a placeholder that links back to the hub. */
 export const PLACEHOLDER_ROUTES = [
-  '/rumble',
-  '/battle',
-  '/custombattle',
   '/pairs',
   '/venture',
   '/conquest',
@@ -25,7 +23,7 @@ export type HubRoute = (typeof HUB_ROUTES)[number];
 export type PlaceholderRoute = (typeof PLACEHOLDER_ROUTES)[number];
 export type Params = Record<string, string>;
 
-const known: readonly string[] = [...HUB_ROUTES, ...PLACEHOLDER_ROUTES];
+const known: readonly string[] = [...HUB_ROUTES, ...BATTLE_ROUTES, ...PLACEHOLDER_ROUTES];
 
 export function parseHash(hash: string): { path: string; params: Params } {
   const raw = hash.replace(/^#/, '');
