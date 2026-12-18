@@ -23,3 +23,22 @@ test('NumberPicker clamps a step that would pass the limit', async () => {
   await fireEvent.click(screen.getByRole('button', { name: 'Increase X' }));
   expect(screen.getByRole('spinbutton').textContent).toBe('5');
 });
+
+test('NumberPicker is focusable and supports arrow, Home and End keys', async () => {
+  render(NumberPicker, { value: 4, min: 3, max: 8, step: 2, label: 'Keys' });
+  const spin = screen.getByRole('spinbutton');
+  expect(spin.getAttribute('tabindex')).toBe('0');
+  await fireEvent.keyDown(spin, { key: 'ArrowUp' });
+  expect(spin.textContent).toBe('6');
+  await fireEvent.keyDown(spin, { key: 'ArrowUp' });
+  await fireEvent.keyDown(spin, { key: 'ArrowUp' });
+  expect(spin.textContent).toBe('8');
+  await fireEvent.keyDown(spin, { key: 'ArrowDown' });
+  expect(spin.textContent).toBe('6');
+  await fireEvent.keyDown(spin, { key: 'Home' });
+  expect(spin.textContent).toBe('3');
+  await fireEvent.keyDown(spin, { key: 'ArrowDown' });
+  expect(spin.textContent).toBe('3');
+  await fireEvent.keyDown(spin, { key: 'End' });
+  expect(spin.textContent).toBe('8');
+});

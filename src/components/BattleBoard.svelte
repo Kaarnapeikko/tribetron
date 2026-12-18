@@ -47,7 +47,7 @@
               {#if bot.damaged > 0}<img class="hit" src="img/hit.png" alt="" out:fade={{ duration: motionDuration(300) }} />{/if}
               {#if bot.beingHealed}<img class="heal" src="img/repair.png" alt="" out:fade={{ duration: motionDuration(300) }} />{/if}
             {/if}
-            {#if area.loot}<div class="loot {(area.loot as { cssName: string }).cssName}"></div>{/if}
+            {#if area.loot}<div class="loot {area.loot.cssName}"></div>{/if}
             {#if area.trap}<div class="trap {area.trap.trapType.cssName}"></div>{/if}
             {#if area.explosion}
               <img class={['explosion', area.bigExplosion && 'explosion_big']} src="img/explosion.png" alt="" />

@@ -3,7 +3,6 @@ import type { Area, AreaMap } from './area.svelte';
 import { createGameState } from './game.svelte';
 import type { GameState } from './game.svelte';
 import { getLootTypesAsObjects } from './loot';
-import type { Loot } from './loot';
 import type { Player } from './player';
 import type { Session } from './session.svelte';
 import { getGameSpeed } from './settings';
@@ -124,7 +123,8 @@ export class Venture {
   }
 
   private handleLoot(lootArea: Area): void {
-    const loot = lootArea.loot as Loot;
+    const loot = lootArea.loot;
+    if (!loot) return;
     loot.pickup(this.player);
     this.displayMessage(loot.pickupMessage);
     if (loot.goal) this.ventureOver = true;
