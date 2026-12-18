@@ -16,9 +16,13 @@
 
 ## createjs
 
-- Not used anywhere in `app/js`. Sound uses the native `Audio` API (`app/js/controllers/soundcontroller.js`).
+- Not used. Sound uses the native `Audio` API.
 - The dependency was dropped.
 
 ## Other runtime dependencies
 
-`angular*`, `jquery` and `underscore` were dropped. Only the legacy AngularJS code needs them, and it is no longer built. `bootstrap`, `font-awesome` and `animate.css` are kept and imported from `src/main.ts`.
+`angular*`, `jquery`, `underscore`, gulp, bower and karma are gone, and so is the legacy AngularJS code that needed them.
+
+- `font-awesome` was removed (Phase 6). No component or style uses `fa` or `fa-*` classes.
+- `bootstrap` 3.x is kept. The screens use its grid (`row`, `col-*`), buttons (`btn*`), tables, labels and modal classes widely, and replacing them would be a restyle outside this cleanup.
+- `animate.css` is kept. `Pairs.svelte` and `Victory.svelte` use `animate__animated` with `animate__flipInY` and `animate__bounceIn`.

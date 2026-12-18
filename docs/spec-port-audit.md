@@ -1,6 +1,6 @@
 # Spec port audit (Phase 5, issue #11)
 
-Every legacy Jasmine spec in `spec/` has a Vitest counterpart. The legacy specs stay in `spec/` as reference only and are not run.
+Every legacy Jasmine spec has a Vitest counterpart. The legacy specs (`spec/`) were removed in Phase 6; the table is kept as a historical record.
 
 | Legacy spec | Vitest counterpart | Notes |
 | --- | --- | --- |

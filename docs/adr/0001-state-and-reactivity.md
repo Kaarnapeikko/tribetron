@@ -13,7 +13,7 @@ Use Svelte 5 runes, with `$state` fields on the existing domain classes. Classes
 | `Area` | `robot`, `trap`, `loot`, `explosion`, `bigExplosion`, `nuke` |
 | `BattleLog` | `log` |
 
-The spike in `src/spike/BattleSpike.svelte` ports a game with box and hunter robots and renders health, turn, round and log. `src/spike/BattleSpike.test.ts` checks that the DOM updates after `robot.receiveDamage` and `game.nextRobot`.
+The spike in `src/spike/BattleSpike.svelte` ports a game with box and hunter robots and renders health, turn, round and log. `src/spike/BattleSpike.test.ts` checks that the DOM updates after `robot.receiveDamage` and `game.nextRobot`. The spike was removed in Phase 6 once the real battle screen replaced it.
 
 ## Alternatives considered
 

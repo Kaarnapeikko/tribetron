@@ -1,5 +1,7 @@
 # Manual smoke checklist (AngularJS build)
 
+> **Historical (Phase 0).** The AngularJS build and `tools/smoke-spec.js` have been removed. Use this checklist as the manual list to run against the Svelte build. Paths into `app/` and `spec/` refer to the removed legacy code.
+
 **Status: partly executed.** The checklist was written from the routes in `app/js/tribetron.js`, the partials in `app/partials/` and the controllers in `app/js/controllers/`. A headless subset was then executed with `npm run test:smoke` (`tools/smoke-spec.js`, 11 checks, all passing, on AngularJS 1.3.20, see below). Everything not named under "Executed headlessly" in a section is **manual only and has not been run**. The Pass/Fail boxes are left unchecked for a human to fill in: the headless run is not a substitute for them.
 
 ## What the headless run does
