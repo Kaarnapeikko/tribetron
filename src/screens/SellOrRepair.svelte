@@ -1,0 +1,35 @@
+<script lang="ts">
+  import ModalFrame from '../components/ModalFrame.svelte';
+  import { getRouter } from '../lib/router.svelte';
+  import { getSession, repairPrice, sellPrice } from '../lib/session.svelte';
+
+  const router = getRouter();
+  const session = getSession();
+
+  const bot = session.roster[Number(router.params.bot)];
+  if (!bot) router.navigate('/shop');
+
+  const repair = $derived(bot ? repairPrice(bot) : 0);
+  const sell = $derived(bot ? sellPrice(bot) : 0);
+  const cannotRepair = $derived(!bot || session.money < repair || bot.currentHealth >= bot.type.maxHealth);
+
+  function repairBot(): void {
+    if (bot) session.repairBot(bot);
+    router.navigate('/shop');
+  }
+
+  function sellBot(): void {
+    if (bot) session.sellBot(bot);
+    router.navigate('/shop');
+  }
+</script>
+
+{#if bot}
+  <ModalFrame small>
+    <div class="btn-group repair-shop" role="group" aria-label="Sell or repair">
+      <button style="width: 30%;" type="button" class="btn btn-tribetron" onclick={() => router.navigate('/shop')}>Cancel</button>
+      <button style="width: 40%;" type="button" class="btn btn-tribetron" onclick={repairBot} disabled={cannotRepair}>Repair ({repair})</button>
+      <button style="width: 30%;" type="button" class="btn btn-tribetron" onclick={sellBot}>Sell ({sell})</button>
+    </div>
+  </ModalFrame>
+{/if}

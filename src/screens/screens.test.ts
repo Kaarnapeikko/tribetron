@@ -1,0 +1,211 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import App from '../App.svelte';
+import { SAVENAME_PLAYER } from '../lib/saveload';
+import { noGraphics } from '../lib/robots/graphics';
+import { createRobotRegistry } from '../lib/robots/registry';
+import { Router, memoryLocation, setRouter } from '../lib/router.svelte';
+import { Session, setSession } from '../lib/session.svelte';
+import { getPlayer } from '../lib/player';
+import type { Scenario } from '../lib/types';
+
+const arena: Scenario = {
+  type: 'arena',
+  reward: 15,
+  areaWidth: 8,
+  areaHeight: 5,
+  maxRoster: 2,
+  rounds: 30,
+  rosterOpponent: ['hunter', 'box'],
+  opponentTeamName: 'Rustbuckets',
+  levelup: true,
+};
+
+function setup(hash = '#/') {
+  const location = memoryLocation(hash);
+  const router = new Router(location);
+  const loadScenario = vi.fn(() => Promise.resolve(arena));
+  const session = new Session({
+    registry: createRobotRegistry({ graphics: noGraphics }),
+    loadCampaignData: () => Promise.resolve({ scenarios: ['one', 'two'] }),
+    loadScenario,
+  });
+  render(App, { router, session });
+  return { router, session, location, loadScenario };
+}
+
+async function startCampaign() {
+  const ctx = setup('#/player');
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Level up!');
+  await fireEvent.click(screen.getByRole('button', { name: 'Ok' }));
+  await screen.findByText('Next battle');
+  return ctx;
+}
+
+beforeEach(() => {
+  localStorage.clear();
+});
+afterEach(() => {
+  cleanup();
+  setRouter(undefined);
+  setSession(undefined);
+});
+
+test.each([
+  ['#/', 'New Campaign'],
+  ['#/player', 'Player name'],
+  ['#/help', 'Help'],
+])('route %s renders its screen', (hash, text) => {
+  setup(hash);
+  expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+});
+
+test('unknown hash redirects to main', () => {
+  const { router } = setup('#/nope');
+  expect(router.path).toBe('/');
+  expect(screen.getByRole('button', { name: 'New Campaign' })).toBeTruthy();
+});
+
+test('routes of later phases render a placeholder that links back', async () => {
+  const { router } = setup('#/battle');
+  await fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }));
+  expect(router.path).toBe('/');
+});
+
+test('hub routes without a player go back to main', async () => {
+  const { router } = setup('#/game');
+  await waitFor(() => expect(router.path).toBe('/'));
+});
+
+test('new campaign needs names and opens the hub with a level up', async () => {
+  setup('#/player');
+  const name = screen.getByLabelText('Player name');
+  await fireEvent.input(name, { target: { value: '  ' } });
+  expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
+  await fireEvent.input(name, { target: { value: 'Ada' } });
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(await screen.findByText('Level up!')).toBeTruthy();
+  expect(getPlayer()?.level).toBe(2);
+  expect(screen.getByText('New level: 2')).toBeTruthy();
+  await fireEvent.click(screen.getByRole('button', { name: 'Ok' }));
+  expect(await screen.findByText('Player: Ada')).toBeTruthy();
+  expect(screen.getByText('Reward: 15 tribs')).toBeTruthy();
+  expect(screen.getByText('Rustbuckets')).toBeTruthy();
+  expect(getPlayer()?.level).toBe(2);
+});
+
+test('returning to the hub from a modal screen does not level up or advance again', async () => {
+  const { router, loadScenario } = await startCampaign();
+  router.navigate('/botinfo', { type: 'hunter' });
+  await fireEvent.click(await screen.findByRole('button', { name: 'Ok' }));
+  await screen.findByText('Next battle');
+  expect(getPlayer()?.level).toBe(2);
+  expect(loadScenario).toHaveBeenCalledTimes(1);
+});
+
+test('bot info shows details of the right-clicked bot type', async () => {
+  const { router } = setup('#/botinfo?type=hunter');
+  expect(screen.getByText('Hunter')).toBeTruthy();
+  expect(screen.getByText('Price: 10')).toBeTruthy();
+  expect(router.path).toBe('/botinfo');
+});
+
+test('shop buy and sell change money and roster', async () => {
+  const { session, router } = setup('#/player');
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Level up!');
+  await fireEvent.click(screen.getByRole('button', { name: 'Ok' }));
+  await screen.findByText('Next battle');
+  session.money = 30;
+  getPlayer()!.money = 30;
+  router.navigate('/shop');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Buy hunter' }));
+  expect(session.money).toBe(20);
+  expect(getPlayer()?.team.robots).toHaveLength(1);
+  expect(screen.getByText('Money: 20 tribs')).toBeTruthy();
+  await fireEvent.click(screen.getByRole('button', { name: 'Buy hunter' }));
+  expect(getPlayer()?.team.robots).toHaveLength(2);
+  expect((screen.getByRole('button', { name: 'To Battle' }) as HTMLButtonElement).disabled).toBe(false);
+  await fireEvent.click(screen.getByRole('button', { name: 'Buy hunter' }));
+  expect(screen.getByRole('alert').textContent).toBe('Already at full team size');
+  expect(getPlayer()?.team.robots).toHaveLength(2);
+
+  const bot = getPlayer()!.team.robots[0];
+  bot.currentHealth = 5;
+  router.navigate('/sellorrepair', { bot: '0' });
+  expect(await screen.findByRole('button', { name: /Repair \(5\)/ })).toBeTruthy();
+  await fireEvent.click(screen.getByRole('button', { name: /Sell \(4\)/ }));
+  expect(router.path).toBe('/shop');
+  expect(getPlayer()?.team.robots).toHaveLength(1);
+  expect(session.money).toBe(10 + 4);
+});
+
+test('shop rejects bots the player cannot afford', async () => {
+  const { router } = setup('#/player');
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Level up!');
+  router.navigate('/shop');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Buy hunter' }));
+  expect(screen.getByRole('alert').textContent).toBe('Can`t afford');
+  expect(getPlayer()?.team.robots).toHaveLength(0);
+});
+
+test('shop hides unavailable bots until requested', async () => {
+  const { router } = setup('#/player');
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Level up!');
+  router.navigate('/shop');
+  await screen.findByRole('button', { name: 'Buy hunter' });
+  const before = screen.getAllByRole('button', { name: /^Buy / }).length;
+  await fireEvent.click(screen.getByLabelText('Show unavailable'));
+  expect(screen.getAllByRole('button', { name: /^Buy / }).length).toBeGreaterThan(before);
+});
+
+test('repair costs money and restores health', async () => {
+  const { session, router } = setup('#/player');
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Level up!');
+  session.money = 20;
+  getPlayer()!.money = 20;
+  router.navigate('/shop');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Buy hunter' }));
+  const bot = getPlayer()!.team.robots[0];
+  bot.currentHealth = 5;
+  router.navigate('/sellorrepair', { bot: '0' });
+  await fireEvent.click(await screen.findByRole('button', { name: /Repair \(5\)/ }));
+  expect(bot.currentHealth).toBe(10);
+  expect(session.money).toBe(5);
+});
+
+test('save then load game from main', async () => {
+  const { router } = await startCampaign();
+  await fireEvent.click(await screen.findByRole('button', { name: 'Save Game' }));
+  expect(localStorage.getItem(SAVENAME_PLAYER)).toContain('Thunder');
+  router.navigate('/');
+  const load = (await screen.findByRole('button', { name: 'Load Game' })) as HTMLButtonElement;
+  expect(load.disabled).toBe(false);
+  await fireEvent.click(load);
+  expect(await screen.findByText('Player: Thunder')).toBeTruthy();
+  expect(router.path).toBe('/game');
+});
+
+test('load game is disabled without a save', () => {
+  setup('#/');
+  expect((screen.getByRole('button', { name: 'Load Game' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test('music toggle swaps the icon', async () => {
+  const play = vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  const pause = vi.spyOn(window.HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+  setup('#/');
+  const button = screen.getByRole('button', { name: 'Toggle music' });
+  const icon = button.querySelector('img')!;
+  expect(icon.getAttribute('src')).toBe('img/soundOn.png');
+  await fireEvent.click(button);
+  expect(play).toHaveBeenCalled();
+  expect(icon.getAttribute('src')).toBe('img/soundOff.png');
+  await fireEvent.click(button);
+  expect(pause).toHaveBeenCalled();
+  expect(icon.getAttribute('src')).toBe('img/soundOn.png');
+});

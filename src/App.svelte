@@ -1,11 +1,69 @@
 <script lang="ts">
-  import BattleSpike from './spike/BattleSpike.svelte';
+  import { onMount, untrack } from 'svelte';
+  import { browserLocation } from './browser';
+  import SoundToggle from './components/SoundToggle.svelte';
+  import { createRobotRegistry } from './lib/robots/registry';
+  import { noGraphics } from './lib/robots/graphics';
+  import { Router, setRouter } from './lib/router.svelte';
+  import { Session, setSession } from './lib/session.svelte';
+  import { Sound } from './lib/sound.svelte';
+  import BotInfo from './screens/BotInfo.svelte';
+  import Game from './screens/Game.svelte';
+  import Help from './screens/Help.svelte';
+  import LevelUp from './screens/LevelUp.svelte';
+  import Main from './screens/Main.svelte';
+  import Placeholder from './screens/Placeholder.svelte';
+  import Player from './screens/Player.svelte';
+  import SellOrRepair from './screens/SellOrRepair.svelte';
+  import Shop from './screens/Shop.svelte';
 
+  interface Props {
+    router?: Router;
+    session?: Session;
+  }
+
+  const props: Props = $props();
+  const router = untrack(() => props.router ?? new Router(browserLocation));
+  const session = untrack(
+    () => props.session ?? new Session({ registry: createRobotRegistry({ graphics: noGraphics }) }),
+  );
+
+  setRouter(router);
+  setSession(session);
+  const sound = new Sound(() => new Audio(import.meta.env.BASE_URL + 'Tribetron.mp3'));
   const title = 'Tribetron';
+
+  onMount(() => {
+    router.start();
+    return () => router.dispose();
+  });
 </script>
 
 <main>
   <div class="title" role="img" aria-label={title}></div>
   <h1 class="sr-only">{title}</h1>
-  <BattleSpike />
+  <SoundToggle {sound} />
+  <div class="container">
+    {#key router.path + JSON.stringify(router.params)}
+      {#if router.path === '/'}
+        <Main />
+      {:else if router.path === '/game'}
+        <Game />
+      {:else if router.path === '/shop'}
+        <Shop />
+      {:else if router.path === '/player'}
+        <Player />
+      {:else if router.path === '/levelup'}
+        <LevelUp />
+      {:else if router.path === '/sellorrepair'}
+        <SellOrRepair />
+      {:else if router.path === '/botinfo'}
+        <BotInfo />
+      {:else if router.path === '/help'}
+        <Help />
+      {:else}
+        <Placeholder />
+      {/if}
+    {/key}
+  </div>
 </main>
