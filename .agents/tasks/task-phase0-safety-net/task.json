@@ -1,0 +1,12 @@
+{
+ "task_id": "task-phase0-safety-net",
+ "task_description": "Issue #1 Phase 0 safety net: baseline, missing specs, smoke checklist, save fixture",
+ "status": "completed",
+ "feature_order": [
+  "FEAT-001",
+  "FEAT-002",
+  "FEAT-003",
+  "FEAT-004"
+ ],
+ "blocked_reason": null
+}

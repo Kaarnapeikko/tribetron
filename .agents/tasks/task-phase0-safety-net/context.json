@@ -1,0 +1,16 @@
+{
+ "project_type":"AngularJS 1.x browser game (Tribetron), gulp3 + browserify/babelify (babel6 es2015) bundle, Jasmine specs via karma",
+ "language":"JavaScript (ES2015 const + angular.module services, tab-indented, no semicolons)",
+ "build_system":"gulp 3 (gulpfile.js): bundle -> dist/bundle.js; karma.conf.js loads dist/bundle.js, node_modules/angular-mocks, spec**/*spec.js, browser Firefox, html reporter",
+ "test_framework":"Jasmine 2 with angular-mocks (module('Tribetron'), inject)",
+ "build_command":"npx gulp bundle (cannot run here)",
+ "test_command":"npm test (gulp test -> karma, Firefox). Cannot run here.",
+ "verification_instructions":"Specs cannot be executed in this sandbox. Verify by syntax check (node --check on each spec) and by manual reading against source. Optionally build a tiny hand-written harness only if no new dependency is needed.",
+ "snapshot_or_generated_files":null,
+ "setup_instructions":"npm install (blocked: npm registry returns 403, no node_modules)",
+ "environment_constraints":"INTEGRATIONS_ONLY: no npm registry, no node_modules, no browser run of the app. Do not push. Any item not runnable must be recorded with reason in the feature findings and in docs.",
+ "contribution_requirements":"Work on branch phase0-safety-net, commit, no push.",
+ "key_patterns":"Specs in spec/*spec.js: describe + beforeEach(module('Tribetron')) + inject services. Services in app/js/services, chess in app/js/chess. SaveGame/LoadGame in app/js/services/saveload.js use localStorage keys tribetronSave.player and tribetronSave.campaign. Campaign scenarios listed in app/res/campaign.json.",
+ "relevant_files":["app/js/services/game.js","app/js/services/campaign.js","app/js/services/saveload.js","app/js/services/player.js","app/js/chess/ai.js","app/js/chess/chessservice.js","spec/gamehandlerspec.js","spec/playerspec.js","app/res/campaign.json","app/partials/*.html","app/js/controllers/*.js"],
+ "directory_structure":"app/ (js, partials, res, img), spec/, gulpfile.js, karma.conf.js"
+}

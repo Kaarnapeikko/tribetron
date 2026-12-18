@@ -1,0 +1,19 @@
+{
+ "id": "FEAT-001",
+ "type": "chore",
+ "description": "Baseline attempt: try to install and run old toolchain; record outcome. npm registry is unreachable (403), so record as blocked baseline and fall back to static validation.",
+ "status": "completed",
+ "steps": [
+  "Run npm install with a timeout; record the error",
+  "Check if any node_modules/jasmine/angular copies exist offline (npm cache, global dirs); do not spend long",
+  "Write docs/phase0-baseline.md stating baseline run status, exact commands to run when network exists (npm install; npx gulp bundle; npm test), and that existing 8 specs in spec/ are unverified here"
+ ],
+ "acceptance_criteria": [
+  "docs/phase0-baseline.md exists and states honestly whether specs ran"
+ ],
+ "verification": [
+  "node --check on all spec/*.js"
+ ],
+ "blocked_reason": null,
+ "findings": "npm install failed with 403 on registry.npmjs.org/angular; no node_modules or offline cache. Wrote docs/phase0-baseline.md: specs not executed, exact commands listed. Existing 8 spec files unverified."
+}

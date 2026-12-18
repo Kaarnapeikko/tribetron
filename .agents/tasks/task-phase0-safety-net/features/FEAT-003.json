@@ -1,0 +1,18 @@
+{
+ "id": "FEAT-003",
+ "type": "docs",
+ "description": "Write manual smoke checklist docs/smoke-checklist.md covering main menu, campaign battle, rumble, custom battle, pairs, venture, conquest, chess, shop, save and load, grounded in app/partials/*.html and app/js/controllers/*.js routes in app/js/tribetron.js. Each item: steps, expected result, pass/fail box. Mark that it has not been executed here (no browser build possible).",
+ "status": "completed",
+ "steps": [
+  "Read app/js/tribetron.js routes, partials and controllers",
+  "Write docs/smoke-checklist.md"
+ ],
+ "acceptance_criteria": [
+  "All 10 areas present with concrete steps and expected results"
+ ],
+ "verification": [
+  "Review file against routes in tribetron.js"
+ ],
+ "blocked_reason": null,
+ "findings": "Wrote docs/smoke-checklist.md with 10 sections, marked not executed. Grounded in routes, partials and controllers."
+}

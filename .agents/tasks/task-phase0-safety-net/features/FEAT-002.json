@@ -1,0 +1,23 @@
+{
+ "id": "FEAT-002",
+ "type": "feat",
+ "description": "Add missing Jasmine specs for GameHandler turn queue, Campaign, SaveGame/LoadGame, ChessAI. Independent of FEAT-003/004.",
+ "status": "completed",
+ "steps": [
+  "Extend spec/gamehandlerspec.js: nextRobot cycles in queue order, skips destroyed bots, round increments and robotTurn resets at queue end, throws 'All robots have been destroyed', isOver (maxRounds, one team left), getWinner (winner, tie -> undefined). Use patterns already in that file",
+  "Add spec/campaignspec.js: createCampaign sets scenarios and currentScenario=first, advanceCampaign, throws 'Campaign over' at end, isCompleted, setLoadedScenario, reset, loadCampaign sets loaded=true and currentScenario, getScenario/getCampaignJson via $httpBackend",
+  "Add spec/saveloadspec.js: SaveGame.save writes tribetronSave.player and tribetronSave.campaign to localStorage (clean up in afterEach, back up existing values); LoadGame.isThereNoSave; round trip save then load restores player name, money, level, team name, bots typeName/currentHealth and campaign scenarios/currentScenario; load sets $location path /game with search loaded=1",
+  "Add spec/chessaispec.js: ChessAI.createAI, topMoves returns at most 20 moves sorted for white/black, playTurn on a fresh ChessService.getNewChess() makes a move (board changes), pickBestMove returns a move with calculatedScore; keep depth small to stay fast (construct AI via createAI and, if needed, set depth=1)",
+  "Check each spec against actual source signatures; run node --check on each"
+ ],
+ "acceptance_criteria": [
+  "New/extended specs exist and pass syntax check",
+  "Each spec asserts real behaviour of the named code"
+ ],
+ "verification": [
+  "node --check spec/*.js",
+  "Run specs if toolchain is available; otherwise record not runnable"
+ ],
+ "blocked_reason": null,
+ "findings": "Extended spec/gamehandlerspec.js; added campaignspec.js, saveloadspec.js, chessaispec.js. node --check passes; never executed. Chess spec assumes jschessrulz Chess exposes board (2D array, used by chess.html), allowedMoves, makeMove/undoMove, boardAfterMove; could not read the library source (not installed). Specs touching localStorage back up and restore keys."
+}
