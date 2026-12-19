@@ -11,7 +11,7 @@
 </script>
 
 {#if result}
-  <ModalFrame>
+  <ModalFrame label="Level up" onclose={() => router.navigate('/game')}>
     <div class="container levelup">
       <div class="row modal-header">
         <div class="col-xs-6"><h2>Level up!</h2></div>

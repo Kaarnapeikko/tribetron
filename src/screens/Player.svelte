@@ -16,7 +16,7 @@
   }
 </script>
 
-<ModalFrame small>
+<ModalFrame small label="New campaign" onclose={() => router.navigate('/')}>
   <div class="modal-body">
     <div class="form-horizontal">
       <div class="form-group">

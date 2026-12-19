@@ -5,7 +5,7 @@
   const router = getRouter();
 </script>
 
-<ModalFrame>
+<ModalFrame label="Help" onclose={() => router.navigate('/')}>
   <div class="container">
     <div class="modal-header">
       <h2>Help</h2>
