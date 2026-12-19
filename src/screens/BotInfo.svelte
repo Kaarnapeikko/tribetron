@@ -18,7 +18,7 @@
   }
 </script>
 
-<ModalFrame small>
+<ModalFrame small label="Bot info" onclose={close}>
   <div class="info-popup-bot-info">
     <div class="modal-header">
       <span class="bot-name">{capitalize(botTypeName)}</span>

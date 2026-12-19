@@ -2,6 +2,8 @@
 
 ![alt tag](https://raw.githubusercontent.com/Humakt83/Portal/master/img/Tribetron.png)
 
+Created with Svelte and TypeScript.
+
 Pick a rumble and watch as tribes of bots battle against each other or enlist your own team in campaign mode 
 and survive all the challenges.
 
@@ -20,9 +22,9 @@ Vite, Svelte 5 and TypeScript (strict), as a plain SPA. Tests run on Vitest, lin
 
 Static assets (images, level JSON, music) live in `public/`.
 
-## Legacy code
+## Deployment
 
-The original AngularJS 1.x game is kept in `app/` (`js`, `partials`, `index.html`) and `spec/` as reference for the port to Svelte. It is no longer built, type checked, linted or tested. The notes in `docs/` from Phase 0 refer to the removed gulp/karma tooling.
+`.github/workflows/deploy.yml` builds the app with `npm ci` and `npm run build` on every push to `master` and publishes `dist/` to GitHub Pages. In the repository settings, set Pages > Source to "GitHub Actions" once. `vite.config.ts` uses `base: './'` and routing is hash based, so the build works from any subpath (such as `/tribetron/`) without extra configuration. Bundle sizes are in [docs/release-notes.md](docs/release-notes.md) and the manual test list is [docs/smoke-checklist.md](docs/smoke-checklist.md).
 
 ## Architecture decisions
 

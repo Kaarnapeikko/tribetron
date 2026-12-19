@@ -25,7 +25,7 @@
 </script>
 
 {#if bot}
-  <ModalFrame small>
+  <ModalFrame small label="Sell or repair" onclose={() => router.navigate('/shop')}>
     <div class="btn-group repair-shop" role="group" aria-label="Sell or repair">
       <button style="width: 30%;" type="button" class="btn btn-tribetron" onclick={() => router.navigate('/shop')}>Cancel</button>
       <button style="width: 40%;" type="button" class="btn btn-tribetron" onclick={repairBot} disabled={cannotRepair}>Repair ({repair})</button>

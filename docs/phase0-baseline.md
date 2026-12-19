@@ -1,5 +1,7 @@
 # Phase 0 baseline: existing Jasmine specs
 
+> **Historical (Phase 0).** This describes the AngularJS build, which has been removed along with `app/`, `spec/`, gulp, karma and bower. File paths and commands below no longer exist. Kept as a record of the baseline the port was measured against.
+
 Recorded on the `phase0-safety-net-v2` branch, starting from commit `81987a2` ("Add ico"). Every result below was actually executed in the sandbox.
 
 ## Result

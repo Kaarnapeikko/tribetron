@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { infoClick, motionDuration } from './actions';
+import { infoClick, LONG_PRESS_MS, motionDuration } from './actions';
 
 test('infoClick prevents the context menu and calls the handler', () => {
   const node = document.createElement('div');
@@ -26,4 +26,28 @@ test('motionDuration is zero with reduced motion', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   expect(motionDuration(200)).toBe(0);
   vi.unstubAllGlobals();
+});
+
+test('infoClick runs the handler on a long touch and not on a short one', () => {
+  vi.useFakeTimers();
+  const node = document.createElement('div');
+  const handler = vi.fn();
+  const action = infoClick(node, handler);
+  node.dispatchEvent(new Event('touchstart'));
+  vi.advanceTimersByTime(LONG_PRESS_MS - 1);
+  node.dispatchEvent(new Event('touchend'));
+  vi.advanceTimersByTime(LONG_PRESS_MS);
+  expect(handler).not.toHaveBeenCalled();
+
+  node.dispatchEvent(new Event('touchstart'));
+  vi.advanceTimersByTime(LONG_PRESS_MS);
+  expect(handler).toHaveBeenCalledOnce();
+  node.dispatchEvent(new Event('touchend'));
+
+  node.dispatchEvent(new Event('touchstart'));
+  node.dispatchEvent(new Event('touchmove'));
+  vi.advanceTimersByTime(LONG_PRESS_MS);
+  expect(handler).toHaveBeenCalledOnce();
+  action.destroy();
+  vi.useRealTimers();
 });

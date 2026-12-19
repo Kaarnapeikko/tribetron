@@ -3,7 +3,7 @@ import * as campaignService from './campaign';
 import * as playerService from './player';
 import { createRobotRegistry } from './robots/registry';
 import { noGraphics } from './robots/graphics';
-import fixtureRaw from '../../spec/fixtures/save-v1.json?raw';
+import fixtureRaw from './fixtures/save-v1.json?raw';
 import {
   CURRENT_SAVE_VERSION,
   SAVENAME_CAMPAIGN,

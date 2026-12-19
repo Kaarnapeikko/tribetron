@@ -1,5 +1,7 @@
 # Save-file compatibility fixture
 
+> **Historical (Phase 0).** The save was captured from the AngularJS build. It now lives at `src/lib/fixtures/save-v1.json` and is used by `src/lib/saveload.test.ts`. The karma capture tooling and `spec/` mentioned below were removed.
+
 `spec/fixtures/save-v1.json` is a save written by the real `SaveGame.save` (`app/js/services/saveload.js`) from the built `dist/bundle.js`. It was not written by hand.
 
 ## Format
