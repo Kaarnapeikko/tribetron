@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { feedbackTimings, infoClick, LONG_PRESS_MS, motionDuration } from './actions';
+import { feedbackTimings, infoClick, LONG_PRESS_MS, motionDuration, scaledMotionDuration } from './actions';
 import { getGameSpeed } from './settings';
 
 test('infoClick prevents the context menu and calls the handler', () => {
@@ -63,5 +63,13 @@ test('feedbackTimings scales with the game speed', () => {
 test('feedbackTimings are zero under reduced motion', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   expect(feedbackTimings()).toEqual({ floatMs: 0, barMs: 0, trailDelayMs: 0 });
+  vi.unstubAllGlobals();
+});
+
+test('scaledMotionDuration scales with game speed and is zero with reduced motion', () => {
+  const speed = getGameSpeed();
+  expect(scaledMotionDuration(100)).toBe(100 * speed);
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  expect(scaledMotionDuration(100)).toBe(0);
   vi.unstubAllGlobals();
 });

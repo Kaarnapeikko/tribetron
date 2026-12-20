@@ -137,3 +137,17 @@ test('marks the robot whose turn it is with the turn ring class', async () => {
   await tick();
   expect(container.querySelector('.robot.robot_animated')).not.toBeNull();
 });
+
+test('status animation classes follow the robot flags', async () => {
+  const { map, bot } = setup();
+  bot.shield = 1;
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  expect(container.querySelector('.shield')?.classList.contains('shield_pulse')).toBe(false);
+  expect(container.querySelector('.robot')?.classList.contains('hack_glitch')).toBe(false);
+  bot.shieldBlocked = true;
+  bot.hackGlitch = true;
+  await tick();
+  expect(container.querySelector('.shield')?.classList.contains('shield_pulse')).toBe(true);
+  expect(container.querySelector('.robot')?.classList.contains('hack_glitch')).toBe(true);
+});

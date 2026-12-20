@@ -41,6 +41,9 @@ export interface Robot {
   shield: number;
   stunned: number;
   hacked?: boolean;
+  /** Short-lived animation flags set by the Robot class. */
+  shieldBlocked?: boolean;
+  hackGlitch?: boolean;
   isInjured(): boolean;
   setTeam(team: Team): void;
   takeTurn(map: AreaMap): void;
