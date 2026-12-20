@@ -70,7 +70,7 @@ export class RobotRegistry implements RobotFactory {
   }
 
   createRobot(type: RobotType): Robot {
-    return new Robot(type, this.scheduler);
+    return new Robot(type, this.scheduler, this.deps.graphics);
   }
 
   createAvatar(type: RobotType): Robot {

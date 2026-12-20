@@ -16,7 +16,7 @@ describe('Testing bots', () => {
   let map: AreaMap;
 
   beforeEach(() => {
-    graphics = { drawLazer: vi.fn() };
+    graphics = { drawLazer: vi.fn(), drawLunge: vi.fn(), drawProjectile: vi.fn() };
     registry = createRobotRegistry({ graphics, scheduler: () => undefined });
     log = getLog();
     log.reset();
@@ -236,6 +236,38 @@ describe('Testing bots', () => {
       expect(ally.destroyed).toBeTruthy();
       medic.takeTurn(map);
       expect(ally.destroyed).toBeFalsy();
+    });
+  });
+
+  describe('attack graphics', () => {
+    it('lunges the attacker and fires a hunter projectile on a melee attack', () => {
+      const hunter = createTeamWithRobotAndPlaceOnMap('hunter', false, 1, 1);
+      createTeamWithRobotAndPlaceOnMap('crate', true, 2, 1);
+      hunter.takeTurn(map);
+      expect(graphics.drawLunge).toHaveBeenCalledTimes(1);
+      expect(graphics.drawProjectile).toHaveBeenCalledWith('hunter', expect.anything(), expect.anything());
+    });
+
+    it('fires a sniper projectile and no lunge', () => {
+      const sniper = createTeamWithRobotAndPlaceOnMap('sniper', false, 1, 1);
+      createTeamWithRobotAndPlaceOnMap('crate', true, 5, 1);
+      sniper.takeTurn(map);
+      expect(graphics.drawProjectile).toHaveBeenCalledWith('sniper', expect.anything(), expect.anything());
+      expect(graphics.drawLunge).not.toHaveBeenCalled();
+    });
+
+    it('fires a cannon projectile', () => {
+      const cannon = createTeamWithRobotAndPlaceOnMap('cannon', false, 1, 1);
+      createTeamWithRobotAndPlaceOnMap('crate', true, 5, 1);
+      cannon.takeTurn(map);
+      expect(graphics.drawProjectile).toHaveBeenCalledWith('cannon', expect.anything(), expect.anything());
+    });
+
+    it('fires a cannoneer projectile', () => {
+      const cannoneer = createTeamWithRobotAndPlaceOnMap('cannoneer', false, 1, 1);
+      createTeamWithRobotAndPlaceOnMap('crate', true, 5, 1);
+      cannoneer.takeTurn(map);
+      expect(graphics.drawProjectile).toHaveBeenCalledWith('cannoneer', expect.anything(), expect.anything());
     });
   });
 
@@ -476,7 +508,7 @@ describe('Testing bots', () => {
 
 describe('Robot serialization', () => {
   it('JSON output includes $state-backed health', () => {
-    const registry = createRobotRegistry({ graphics: { drawLazer: vi.fn() }, scheduler: () => undefined });
+    const registry = createRobotRegistry({ graphics: { drawLazer: vi.fn(), drawLunge: vi.fn(), drawProjectile: vi.fn() }, scheduler: () => undefined });
     const bot = registry.createRobotUsingTypeName('box');
     bot.receiveDamage('test', 1);
     expect(JSON.parse(JSON.stringify(bot))).toEqual({ typeName: 'box', currentHealth: bot.type.maxHealth - 1 });

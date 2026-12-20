@@ -1,7 +1,7 @@
 import { add } from '../battlelog.svelte';
 import type { AreaMap } from '../area.svelte';
 import type { Robot, RobotType, Team } from '../types';
-import { locate, moveToClosestReachableOpponent } from './robottype';
+import { locate, moveToClosestReachableOpponent, type RobotDeps } from './robottype';
 
 export class Sniper implements RobotType {
   levelRequirement = 3;
@@ -13,6 +13,11 @@ export class Sniper implements RobotType {
   typeName = 'sniper';
   description =
     'Sniper can pick opponent from afar but is unable to attack opponent in melee and thus attempts to retreat.';
+  readonly #deps: RobotDeps;
+
+  constructor(deps: RobotDeps) {
+    this.#deps = deps;
+  }
 
   takeTurn(bot: Robot, map: AreaMap, team: Team): void {
     const area = locate(bot, map);
@@ -23,6 +28,7 @@ export class Sniper implements RobotType {
     if (distance < 2) {
       if (map.moveBotAway(area, closestOpponent)) add('Sniper moves away from the enemy');
     } else if (distance <= this.range) {
+      this.#deps.graphics.drawProjectile('sniper', area, closestOpponent);
       closestOpponent.robot?.receiveDamage('Sniper', this.rangedDamage, map, bot);
     } else {
       add('Sniper moves towards enemy.');
