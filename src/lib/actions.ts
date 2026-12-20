@@ -1,3 +1,5 @@
+import { getGameSpeed } from './settings';
+
 /** Hold time in milliseconds that counts as a long press on touch screens. */
 export const LONG_PRESS_MS = 500;
 
@@ -57,4 +59,17 @@ export function infoClick(node: HTMLElement, handler: (event: Event) => void): {
 /** Transition duration that collapses to zero when the user prefers reduced motion. */
 export function motionDuration(ms: number): number {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
+}
+
+/**
+ * Battle feedback timings in milliseconds. Each base value is scaled by the game speed (larger is slower)
+ * and collapses to zero under reduced motion.
+ */
+export function feedbackTimings(): { floatMs: number; barMs: number; trailDelayMs: number } {
+  const speed = getGameSpeed();
+  return {
+    floatMs: motionDuration(800 * speed),
+    barMs: motionDuration(250 * speed),
+    trailDelayMs: motionDuration(400 * speed),
+  };
 }

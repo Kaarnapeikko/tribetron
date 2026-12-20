@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import { infoClick, LONG_PRESS_MS, motionDuration } from './actions';
+import { feedbackTimings, infoClick, LONG_PRESS_MS, motionDuration } from './actions';
+import { getGameSpeed } from './settings';
 
 test('infoClick prevents the context menu and calls the handler', () => {
   const node = document.createElement('div');
@@ -50,4 +51,17 @@ test('infoClick runs the handler on a long touch and not on a short one', () => 
   expect(handler).toHaveBeenCalledOnce();
   action.destroy();
   vi.useRealTimers();
+});
+
+test('feedbackTimings scales with the game speed', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  const speed = getGameSpeed();
+  expect(feedbackTimings()).toEqual({ floatMs: 800 * speed, barMs: 250 * speed, trailDelayMs: 400 * speed });
+  vi.unstubAllGlobals();
+});
+
+test('feedbackTimings are zero under reduced motion', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  expect(feedbackTimings()).toEqual({ floatMs: 0, barMs: 0, trailDelayMs: 0 });
+  vi.unstubAllGlobals();
 });

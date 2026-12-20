@@ -19,6 +19,8 @@ export class Robot implements RobotInterface {
   shield = $state(0);
   myTurn = $state(false);
   beingHealed = $state(false);
+  /** Health actually restored by the latest heal (the nominal heal if nothing was restored). Cleared with `beingHealed`. */
+  healed = $state(0);
   hacked = $state<boolean | undefined>();
   team!: Team;
 
@@ -89,11 +91,15 @@ export class Robot implements RobotInterface {
 
   receiveHealing(source: string, heal: number): void {
     this.destroyed = false;
+    const before = this.currentHealth;
     this.currentHealth = Math.min(this.type.maxHealth, this.currentHealth + heal);
+    const restored = this.currentHealth - before;
+    this.healed = restored > 0 ? restored : heal;
     add(source + ' heals ' + this.type.typeName + ' for ' + heal + ' health');
     this.beingHealed = true;
     this.afterAnimationDelay(() => {
       this.beingHealed = false;
+      this.healed = 0;
     });
   }
 

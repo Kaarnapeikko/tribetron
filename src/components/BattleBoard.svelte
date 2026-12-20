@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
-  import { motionDuration } from '../lib/actions';
+  import { feedbackTimings, motionDuration } from '../lib/actions';
   import type { Area, AreaMap } from '../lib/area.svelte';
   import type { Robot } from '../lib/robots/robot.svelte';
 
@@ -77,6 +77,14 @@
     return { destroy: done };
   }
 
+  /** Floating number: rises and fades while the element is removed. */
+  function floatUp(_node: Element, params: { duration: number }) {
+    return {
+      duration: params.duration,
+      css: (t: number, u: number) => `opacity: ${t}; translate: 0 ${-30 * u}px;`,
+    };
+  }
+
   function botOf(area: Area): Robot | undefined {
     return (area.robot as Robot | null) ?? undefined;
   }
@@ -100,14 +108,24 @@
               {#if bot.destroyed}<div class="broken" use:glide={{ bot, kind: 'broken' }}></div>{/if}
               {#if !bot.destroyed && bot.stunned > 0}<div class="stunned" use:glide={{ bot, kind: 'stunned' }}></div>{/if}
               {#if !bot.destroyed && bot.shield > 0}<div class="shield" use:glide={{ bot, kind: 'shield' }}></div>{/if}
-              <div class="health" use:glide={{ bot, kind: 'health' }}>
-                <div
-                  class={['health-bar', bot.team.isEnemy && 'health-bar_enemy']}
-                  style="width:{bot.calculatePercentageOfHealth()}%;"
-                ></div>
+              {@const timings = feedbackTimings()}
+              {@const percent = bot.calculatePercentageOfHealth()}
+              <div
+                class="health"
+                style="--bar-ms:{timings.barMs}ms; --trail-delay:{timings.trailDelayMs}ms;"
+                use:glide={{ bot, kind: 'health' }}
+              >
+                <div class="health-trail" style="width:{percent}%;"></div>
+                <div class={['health-bar', bot.team.isEnemy && 'health-bar_enemy']} style="width:{percent}%;"></div>
               </div>
               {#if bot.damaged > 0}<img class="hit" src="img/hit.png" alt="" out:fade={{ duration: motionDuration(300) }} />{/if}
               {#if bot.beingHealed}<img class="heal" src="img/repair.png" alt="" out:fade={{ duration: motionDuration(300) }} />{/if}
+              {#if bot.damaged > 0}
+                <span class="float-number float-damage" aria-hidden="true" out:floatUp={{ duration: feedbackTimings().floatMs }}>-{bot.damaged}</span>
+              {/if}
+              {#if bot.healed > 0}
+                <span class="float-number float-heal" aria-hidden="true" out:floatUp={{ duration: feedbackTimings().floatMs }}>+{bot.healed}</span>
+              {/if}
             {/if}
             {#if area.loot}<div class="loot {area.loot.cssName}"></div>{/if}
             {#if area.trap}<div class="trap {area.trap.trapType.cssName}"></div>{/if}
