@@ -253,3 +253,61 @@ test('sell shows a brief cue before returning to the shop when motion is allowed
   await waitFor(() => expect(document.querySelector('.repair-shop.sold')).toBeTruthy());
   await waitFor(() => expect(router.path).toBe('/shop'));
 });
+
+async function openSellOrRepairWithMotion() {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  const ctx = setup('#/player');
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Level up!');
+  await fireEvent.click(screen.getByRole('button', { name: 'Ok' }));
+  await screen.findByText('Next battle');
+  ctx.session.money = 30;
+  getPlayer()!.money = 30;
+  ctx.router.navigate('/shop');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Buy hunter' }));
+  ctx.router.navigate('/sellorrepair', { bot: '0' });
+  return ctx;
+}
+
+test('a second click on Sell during the cue does not pay twice', async () => {
+  const { router, session } = await openSellOrRepairWithMotion();
+  const sell = await screen.findByRole('button', { name: /^Sell \(/ });
+  await fireEvent.click(sell);
+  const moneyAfterFirst = session.money;
+  await fireEvent.click(sell);
+  expect(session.money).toBe(moneyAfterFirst);
+  expect((sell as HTMLButtonElement).disabled).toBe(true);
+  await waitFor(() => expect(router.path).toBe('/shop'));
+  expect(session.money).toBe(moneyAfterFirst);
+});
+
+test('leaving during the sell cue is not overridden by the delayed navigation', async () => {
+  const { router } = await openSellOrRepairWithMotion();
+  await fireEvent.click(await screen.findByRole('button', { name: /^Sell \(/ }));
+  router.navigate('/help');
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(router.path).toBe('/help');
+});
+
+test('the old dialog is removed immediately when the route changes', async () => {
+  const { router } = await openSellOrRepairWithMotion();
+  await screen.findByRole('dialog', { name: 'Sell or repair' });
+  router.navigate('/help');
+  await screen.findByText('Help');
+  expect(screen.queryByRole('dialog', { name: 'Sell or repair' })).toBeNull();
+});
+
+test('shop money display counts toward the new balance when motion is allowed', async () => {
+  const { router, session } = await openSellOrRepairWithMotion();
+  router.navigate('/shop');
+  const money = await waitFor(() => {
+    const el = document.querySelector('.money');
+    expect(el).toBeTruthy();
+    return el as Element;
+  });
+  const start = session.money;
+  session.money = start + 40;
+  await waitFor(() => expect(money.classList.contains('money-up')).toBe(true));
+  await waitFor(() => expect(money.textContent).toContain(`Money: ${start + 40}`));
+  await waitFor(() => expect(money.classList.contains('money-up')).toBe(false));
+});

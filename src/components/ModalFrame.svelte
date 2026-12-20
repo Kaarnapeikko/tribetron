@@ -58,7 +58,7 @@
   tabindex="-1"
   {onkeydown}
   in:scale|global={{ start: 0.92, duration: scaledMotionDuration(180) }}
-  out:fade|global={{ duration: scaledMotionDuration(120) }}
+  out:fade={{ duration: scaledMotionDuration(120) }}
 >
   <div class="modal-content">
     {@render children()}

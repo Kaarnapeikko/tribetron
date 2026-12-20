@@ -64,41 +64,41 @@
   <SoundToggle {sound} />
   <div class="container">
     {#key router.path + JSON.stringify(router.params)}
-     <div class="route" in:fade={{ duration: scaledMotionDuration(150) }}>
-      {#if router.path === '/'}
-        <Main />
-      {:else if router.path === '/game'}
-        <Game />
-      {:else if router.path === '/shop'}
-        <Shop />
-      {:else if router.path === '/player'}
-        <Player />
-      {:else if router.path === '/levelup'}
-        <LevelUp />
-      {:else if router.path === '/sellorrepair'}
-        <SellOrRepair />
-      {:else if router.path === '/botinfo'}
-        <BotInfo />
-      {:else if router.path === '/help'}
-        <Help />
-      {:else if router.path === '/battle'}
-        <Battle />
-      {:else if router.path === '/custombattle'}
-        <CustomBattle />
-      {:else if router.path === '/rumble'}
-        <Rumble />
-      {:else if router.path === '/pairs'}
-        <Pairs />
-      {:else if router.path === '/venture'}
-        <Venture />
-      {:else if router.path === '/conquest'}
-        <Conquest />
-      {:else if router.path === '/victory'}
-        <Victory />
-      {:else if router.path === '/chess'}
-        <Chess />
-      {/if}
-     </div>
+      <div class="route" in:fade={{ duration: scaledMotionDuration(150) }}>
+        {#if router.path === '/'}
+          <Main />
+        {:else if router.path === '/game'}
+          <Game />
+        {:else if router.path === '/shop'}
+          <Shop />
+        {:else if router.path === '/player'}
+          <Player />
+        {:else if router.path === '/levelup'}
+          <LevelUp />
+        {:else if router.path === '/sellorrepair'}
+          <SellOrRepair />
+        {:else if router.path === '/botinfo'}
+          <BotInfo />
+        {:else if router.path === '/help'}
+          <Help />
+        {:else if router.path === '/battle'}
+          <Battle />
+        {:else if router.path === '/custombattle'}
+          <CustomBattle />
+        {:else if router.path === '/rumble'}
+          <Rumble />
+        {:else if router.path === '/pairs'}
+          <Pairs />
+        {:else if router.path === '/venture'}
+          <Venture />
+        {:else if router.path === '/conquest'}
+          <Conquest />
+        {:else if router.path === '/victory'}
+          <Victory />
+        {:else if router.path === '/chess'}
+          <Chess />
+        {/if}
+      </div>
     {/key}
   </div>
 </main>

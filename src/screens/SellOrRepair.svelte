@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { scaledMotionDuration } from '../lib/actions';
   import ModalFrame from '../components/ModalFrame.svelte';
   import { getRouter } from '../lib/router.svelte';
@@ -15,6 +16,9 @@
   const cannotRepair = $derived(!bot || session.money < repair || bot.currentHealth >= bot.type.maxHealth);
 
   let feedback = $state<'' | 'repaired' | 'sold'>('');
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  onDestroy(() => clearTimeout(timer));
 
   /** Shows a brief cue, then returns to the shop. Navigates immediately under reduced motion. */
   function finish(kind: 'repaired' | 'sold'): void {
@@ -24,15 +28,17 @@
       return;
     }
     feedback = kind;
-    setTimeout(() => router.navigate('/shop'), ms);
+    timer = setTimeout(() => router.navigate('/shop'), ms);
   }
 
   function repairBot(): void {
+    if (feedback) return;
     if (bot) session.repairBot(bot);
     finish('repaired');
   }
 
   function sellBot(): void {
+    if (feedback) return;
     if (bot) session.sellBot(bot);
     finish('sold');
   }
@@ -42,8 +48,8 @@
   <ModalFrame small label="Sell or repair" onclose={() => router.navigate('/shop')}>
     <div class="btn-group repair-shop" class:repaired={feedback === 'repaired'} class:sold={feedback === 'sold'} role="group" aria-label="Sell or repair">
       <button style="width: 30%;" type="button" class="btn btn-tribetron" onclick={() => router.navigate('/shop')}>Cancel</button>
-      <button style="width: 40%;" type="button" class="btn btn-tribetron" onclick={repairBot} disabled={cannotRepair}>Repair ({repair})</button>
-      <button style="width: 30%;" type="button" class="btn btn-tribetron" onclick={sellBot}>Sell ({sell})</button>
+      <button style="width: 40%;" type="button" class="btn btn-tribetron" onclick={repairBot} disabled={cannotRepair || !!feedback}>Repair ({repair})</button>
+      <button style="width: 30%;" type="button" class="btn btn-tribetron" onclick={sellBot} disabled={!!feedback}>Sell ({sell})</button>
     </div>
   </ModalFrame>
 {/if}
