@@ -517,7 +517,7 @@ describe('Robot serialization', () => {
   describe('status animation flags', () => {
     const makeBot = () => {
       const callbacks: Array<() => void> = [];
-      const reg = createRobotRegistry({ graphics: { drawLazer: vi.fn() }, scheduler: (cb) => callbacks.push(cb) });
+      const reg = createRobotRegistry({ graphics: { drawLazer: vi.fn(), drawLunge: vi.fn(), drawProjectile: vi.fn() }, scheduler: (cb) => callbacks.push(cb) });
       const bot = reg.createRobotUsingTypeName('hunter');
       createTeam('t', [bot], false);
       return { bot, callbacks };
