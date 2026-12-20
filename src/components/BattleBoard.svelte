@@ -17,8 +17,15 @@
 
   const rows = $derived(Array.from({ length: map.height }, (_, y) => map.getAreasByRow(y)));
 
-  /** Last known position of each robot element kind, relative to the table (so scrolling does not matter). */
-  const lastPositions = new WeakMap<Robot, Record<string, { x: number; y: number }>>();
+  /** Last known position of each robot, relative to the table (so scrolling does not matter). */
+  let lastPositions = new WeakMap<Robot, { x: number; y: number }>();
+  /** Offset of a robot that moved in the current render flush; its overlays glide by the same amount. */
+  const pendingMoves = new WeakMap<Robot, { dx: number; dy: number } | null>();
+
+  // Layout changes shift table-relative coordinates, so remembered positions are dropped instead of animated.
+  function forgetPositions() {
+    lastPositions = new WeakMap();
+  }
 
   function positionOf(node: HTMLElement): { x: number; y: number } {
     const box = node.getBoundingClientRect();
@@ -29,39 +36,53 @@
   /**
    * FLIP animation: a move re-creates the robot in another cell, so the new element starts at the old
    * position (inverse offset via the independent `translate` property, as `transform` is used for scaling)
-   * and then transitions to its place. Newly placed robots have no earlier position and are not animated.
+   * and then transitions to its place. Only the robot element is measured; its overlays (status, health)
+   * mount right after it in the same flush and reuse its offset, so an overlay that appears without a move
+   * never animates. Newly placed robots have no earlier position and are not animated.
    */
   function glide(node: HTMLElement, params: { bot: Robot; kind: string }) {
     const { bot, kind } = params;
-    let positions = lastPositions.get(bot);
-    if (!positions) {
-      positions = {};
-      lastPositions.set(bot, positions);
+    let offset: { dx: number; dy: number } | null | undefined;
+    if (kind === 'robot') {
+      const now = positionOf(node);
+      const before = lastPositions.get(bot);
+      lastPositions.set(bot, now);
+      offset = before && (before.x !== now.x || before.y !== now.y) ? { dx: before.x - now.x, dy: before.y - now.y } : null;
+      pendingMoves.set(bot, offset);
+      queueMicrotask(() => pendingMoves.delete(bot));
+    } else {
+      offset = pendingMoves.get(bot);
     }
-    const now = positionOf(node);
-    const before = positions[kind];
-    positions[kind] = now;
     const duration = motionDuration(250);
-    if (!before || duration === 0 || (before.x === now.x && before.y === now.y)) return;
+    if (!offset || duration === 0) return;
     node.style.transition = 'none';
-    node.style.setProperty('translate', `${before.x - now.x}px ${before.y - now.y}px`);
+    node.style.setProperty('translate', `${offset.dx}px ${offset.dy}px`);
     node.style.zIndex = '20';
     void node.offsetWidth; // force reflow so the inverse offset is applied before transitioning
     node.style.setProperty('transition', `translate ${duration}ms ease-out`);
     node.style.setProperty('translate', '0px 0px');
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const done = () => {
+      clearTimeout(timer);
+      node.removeEventListener('transitionend', onEnd);
       node.style.transition = '';
       node.style.removeProperty('translate');
       node.style.zIndex = '';
     };
-    node.addEventListener('transitionend', done, { once: true });
-    setTimeout(done, duration + 50);
+    const onEnd = (e: TransitionEvent) => {
+      if (e.target === node) done();
+    };
+    node.addEventListener('transitionend', onEnd);
+    timer = setTimeout(done, duration + 50);
+    return { destroy: done };
   }
 
   function botOf(area: Area): Robot | undefined {
     return (area.robot as Robot | null) ?? undefined;
   }
 </script>
+
+<svelte:window onresize={forgetPositions} />
 
 <!-- The table keeps the class "game": graphics.drawLazer locates cells with "table.game tr". -->
 <table class="table-bordered game centered">
