@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { createArea, createCoord, createMap } from './area.svelte';
+import { describe, expect, it, vi } from 'vitest';
+import { createArea, createCoord, createMap, setMoveListener } from './area.svelte';
 import { createTrap, Mine } from './trap';
 import { fakeRobot } from './testdoubles';
 
@@ -74,6 +74,23 @@ describe('Testing Areas and Map', () => {
     expect(from.robot).toBeNull();
     expect(bot.receiveDamage).toHaveBeenCalled();
     expect(to.trap).toBeNull();
+  });
+
+  it('notifies the move listener only for successful moves', () => {
+    const map = createMap(5, 5);
+    const bot = fakeRobot();
+    const listener = vi.fn();
+    setMoveListener(listener);
+    try {
+      const from = map.getAreaByCoord(createCoord(1, 1))!;
+      from.setRobot(bot);
+      map.moveBot(from, map.getAreaByCoord(createCoord(2, 1)));
+      expect(listener).toHaveBeenCalledExactlyOnceWith(bot);
+      map.moveBot(map.getAreaByCoord(createCoord(2, 1))!, null);
+      expect(listener).toHaveBeenCalledOnce();
+    } finally {
+      setMoveListener(undefined);
+    }
   });
 
   it('does not move a bot into a wall', () => {

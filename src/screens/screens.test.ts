@@ -215,6 +215,15 @@ test('music toggle swaps the icon', async () => {
   expect(icon.getAttribute('src')).toBe('img/soundOn.png');
 });
 
+test('sound effects toggle is off by default and independent of music', async () => {
+  setup('#/');
+  const button = screen.getByRole('button', { name: 'Toggle sound effects' });
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+  await fireEvent.click(button);
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('button', { name: 'Toggle music' }).getAttribute('aria-pressed')).toBe('false');
+});
+
 test('right click on an enemy bot opens its info without the browser menu', async () => {
   const { router } = await startCampaign();
   const bot = document.querySelector('[aria-label="hunter"]')!;

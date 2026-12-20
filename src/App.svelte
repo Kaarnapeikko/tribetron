@@ -6,6 +6,7 @@
   import { graphics } from './lib/graphics';
   import { Router, setRouter } from './lib/router.svelte';
   import { Session, setSession } from './lib/session.svelte';
+  import { setMoveListener } from './lib/area.svelte';
   import { Sound } from './lib/sound.svelte';
   import Battle from './screens/Battle.svelte';
   import BotInfo from './screens/BotInfo.svelte';
@@ -37,12 +38,19 @@
 
   setRouter(router);
   setSession(session);
-  const sound = new Sound(() => new Audio(import.meta.env.BASE_URL + 'Tribetron.mp3'));
+  const sound = new Sound(
+    () => new Audio(import.meta.env.BASE_URL + 'Tribetron.mp3'),
+    (src) => new Audio(import.meta.env.BASE_URL + src),
+  );
   const title = 'Tribetron';
 
   onMount(() => {
     router.start();
-    return () => router.dispose();
+    setMoveListener((robot) => sound.playMove(robot.type.moveSound));
+    return () => {
+      setMoveListener(undefined);
+      router.dispose();
+    };
   });
 </script>
 
