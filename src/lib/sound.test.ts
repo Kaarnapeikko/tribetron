@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { SOUND_OFF_IMG, SOUND_ON_IMG, Sound } from './sound.svelte';
+import { DEFAULT_MOVE_SOUND, SOUND_OFF_IMG, SOUND_ON_IMG, Sound } from './sound.svelte';
 
 function setup() {
   const audio = { currentTime: 0, play: vi.fn(), pause: vi.fn() };
@@ -26,4 +26,46 @@ test('second toggle pauses and rewinds', () => {
   expect(audio.currentTime).toBe(0);
   expect(sound.icon).toBe(SOUND_ON_IMG);
   expect(createAudio).toHaveBeenCalledOnce();
+});
+
+function setupEffects() {
+  const effect = { currentTime: 0, play: vi.fn(() => Promise.resolve()), pause: vi.fn() };
+  const createEffect = vi.fn(() => effect);
+  const sound = new Sound(() => effect, createEffect);
+  return { effect, createEffect, sound };
+}
+
+test('sound effects are off by default and do not play', () => {
+  const { sound, createEffect } = setupEffects();
+  expect(sound.effectsOn).toBe(false);
+  sound.playMove();
+  expect(createEffect).not.toHaveBeenCalled();
+});
+
+test('playMove uses the default clip when effects are on', () => {
+  const { sound, createEffect, effect } = setupEffects();
+  sound.toggleEffects();
+  sound.playMove();
+  expect(createEffect).toHaveBeenCalledWith(DEFAULT_MOVE_SOUND);
+  expect(effect.play).toHaveBeenCalledOnce();
+});
+
+test('playMove uses an overriding clip and toggling is independent of music', () => {
+  const { sound, createEffect } = setupEffects();
+  sound.toggleEffects();
+  sound.playMove('sfx/custom.wav');
+  expect(createEffect).toHaveBeenCalledWith('sfx/custom.wav');
+  expect(sound.playing).toBe(false);
+  sound.toggleEffects();
+  expect(sound.effectsOn).toBe(false);
+});
+
+test('playMove swallows rejected play promises', async () => {
+  const sound = new Sound(
+    () => ({ currentTime: 0, play: vi.fn(), pause: vi.fn() }),
+    () => ({ currentTime: 0, play: () => Promise.reject(new Error('blocked')), pause: vi.fn() }),
+  );
+  sound.toggleEffects();
+  expect(() => sound.playMove()).not.toThrow();
+  await Promise.resolve();
 });

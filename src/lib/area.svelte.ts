@@ -11,6 +11,13 @@ const defaultScheduler: Scheduler = (callback, delayMs) => {
   setTimeout(callback, delayMs);
 };
 
+/** Called with the robot that just moved. Set by the UI to play movement sounds. */
+let moveListener: ((robot: Robot) => void) | undefined;
+
+export function setMoveListener(listener: ((robot: Robot) => void) | undefined): void {
+  moveListener = listener;
+}
+
 export interface Coord {
   x: number;
   y: number;
@@ -145,6 +152,7 @@ export class AreaMap {
       const robotTo = to.robot;
       to.setRobot(from.robot);
       from.setRobot(robotTo);
+      if (to.robot) moveListener?.(to.robot);
       if (to.trap && to.robot) {
         to.trap.triggerTrap(to, to.robot, this);
       }

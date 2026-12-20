@@ -8,6 +8,9 @@
   <button type="button" class="sound-button" aria-label="Toggle music" aria-pressed={sound.playing} onclick={() => sound.toggle()}>
     <img id="music" class="music" src={sound.icon} alt="" />
   </button>
+  <button type="button" class="sound-button sfx-button" aria-label="Toggle sound effects" aria-pressed={sound.effectsOn} onclick={() => sound.toggleEffects()}>
+    SFX {sound.effectsOn ? 'on' : 'off'}
+  </button>
 </div>
 
 <style>
@@ -16,5 +19,10 @@
     border: 0;
     padding: 0;
     cursor: pointer;
+  }
+  .sfx-button {
+    color: white;
+    margin-left: 8px;
+    vertical-align: top;
   }
 </style>
