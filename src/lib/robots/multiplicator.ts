@@ -1,5 +1,5 @@
 import { add } from '../battlelog.svelte';
-import type { AreaMap } from '../area.svelte';
+import { markAppearance, type AreaMap } from '../area.svelte';
 import type { Robot, RobotType, Team } from '../types';
 import { locate, type RobotDeps } from './robottype';
 
@@ -42,6 +42,7 @@ export class Multiplicator implements RobotType {
       closestOpponent.robot?.receiveDamage('Multiplicator', this.meleeDamage, map, bot, true);
     else {
       const botClone = this.#deps.createRobotUsingTypeName(bot.type.typeName);
+      markAppearance(botClone, 'spawn');
       area.setRobot(botClone);
       team.addBot(botClone);
       this.#deps.gameState()?.addBotToQueue(botClone);
