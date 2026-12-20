@@ -5,6 +5,7 @@ import { createCoord, createMap } from '../lib/area.svelte';
 import { getLog } from '../lib/battlelog.svelte';
 import { createRobotRegistry } from '../lib/robots/registry';
 import { createTeam } from '../lib/team';
+import type { Robot } from '../lib/robots/robot.svelte';
 import BattleBoard from './BattleBoard.svelte';
 
 afterEach(() => vi.restoreAllMocks());
@@ -108,4 +109,30 @@ test('transitionend from a child does not end the glide, the node own one does',
   expect(health.style.transition).toContain('translate');
   health.dispatchEvent(new Event('transitionend'));
   expect(health.style.transition).toBe('');
+});
+
+test('shows floating damage and heal numbers and the health trail', async () => {
+  const { map, bot: base } = setup();
+  const bot = base as Robot;
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  expect(container.querySelector('.float-number')).toBeNull();
+  expect(container.querySelector('.health-trail')).not.toBeNull();
+  bot.damaged = 7;
+  await tick();
+  expect(container.querySelector('.float-damage')?.textContent).toBe('-7');
+  bot.healed = 4;
+  await tick();
+  expect(container.querySelector('.float-heal')?.textContent).toBe('+4');
+});
+
+test('marks the robot whose turn it is with the turn ring class', async () => {
+  const { map, bot: base } = setup();
+  const bot = base as Robot;
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  expect(container.querySelector('.robot_animated')).toBeNull();
+  bot.animate();
+  await tick();
+  expect(container.querySelector('.robot.robot_animated')).not.toBeNull();
 });

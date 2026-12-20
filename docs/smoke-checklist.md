@@ -38,8 +38,9 @@ Tester: ________  Date: ________  Commit: ________  Browser: ________
 5. On `/battle` place bots, Play, watch to the end, use the speed buttons.
 6. Win: Continue Campaign. Lose: back to the main menu.
 7. Reach a `battle` scenario (`Watchout`, `BehindWall`, `Bombs`, `Combs`, `Hackers`, `Final`). It must open `/custombattle`. Use an ability.
-8. Opening `/battle` or `/game` with no player redirects to `/`.
-9. Bot info: right click (mouse) or long press (touch, 500 ms) a roster bot on `/game`. The info dialog opens, Escape closes it.
+8. Battle feedback: damage shows a red `-N` floating up and the health bar drops with an orange trail catching up. Healing shows a green `+N`. The bot whose turn it is has a yellow ring. With reduced motion on, numbers do not move and the bar does not ease.
+9. Opening `/battle` or `/game` with no player redirects to `/`.
+10. Bot info: right click (mouse) or long press (touch, 500 ms) a roster bot on `/game`. The info dialog opens, Escape closes it.
 
 - [ ] Pass  - [ ] Fail  Notes:
 

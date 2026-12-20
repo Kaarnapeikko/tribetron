@@ -157,14 +157,41 @@ p.detail
   bottom: 1px
   background: rgb(255, 7, 32)
   z-index: 10
+  display: grid
+
+.health-bar, .health-trail
+  grid-area: 1 / 1
+  height: 100%
 
 .health-bar
-  height: 100%
   background: rgb(10, 255, 10)
+  transition: width var(--bar-ms, 0ms) ease-out
+
+// Lags behind the bar: on damage the bar drops at once and this lighter red strip catches up after a delay.
+.health-trail
+  background: rgb(255, 150, 60)
+  transition: width var(--bar-ms, 0ms) ease-out var(--trail-delay, 0ms)
 
 .health-bar_enemy
-  height: 100%
   background: #00FFFF
+
+.float-number
+  position: absolute
+  top: -4px
+  left: 0
+  width: 50px
+  text-align: center
+  font-weight: bold
+  font-size: 16px
+  text-shadow: 0 0 3px #000, 0 0 3px #000
+  pointer-events: none
+  z-index: 220
+
+.float-damage
+  color: rgb(255, 80, 80)
+
+.float-heal
+  color: rgb(10, 255, 10)
 
 .robot
   z-index: 5
@@ -179,9 +206,25 @@ p.detail
   -moz-transform: scale(0.5)
   -moz-transform-origin: 0 0
 
-.robot_animated, .robot:hover
+.robot:hover
   -webkit-filter: brightness(1.35)
   filter: brightness(1.35)
+
+// Turn-start ring. The robot is scaled by 0.5, so the ring sizes below are doubled on screen.
+.robot_animated
+  box-shadow: 0 0 0 4px rgba(255, 230, 0, 0.9), 0 0 12px 6px rgba(255, 230, 0, 0.6)
+  border-radius: 50%
+  animation: turn-ring 0.9s ease-out 1
+
+@keyframes turn-ring
+  from
+    box-shadow: 0 0 0 16px rgba(255, 230, 0, 0), 0 0 12px 16px rgba(255, 230, 0, 0)
+  to
+    box-shadow: 0 0 0 4px rgba(255, 230, 0, 0.9), 0 0 12px 6px rgba(255, 230, 0, 0.6)
+
+@media (prefers-reduced-motion: reduce)
+  .robot_animated
+    animation: none
 
 .robot-small
   transform: scale(0.25)

@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCoord, createMap, setAttackListener, type AreaMap } from '../area.svelte';
 import { getLog } from '../battlelog.svelte';
 import { createGameState } from '../game.svelte';
+import { getGameSpeed } from '../settings';
 import { createTeam } from '../team';
 import type { Robot } from '../types';
+import type { Robot as RobotClass } from './robot.svelte';
 import type { GraphicsUtil } from './graphics';
 import { createRobotRegistry, type RobotRegistry } from './registry';
 
@@ -118,6 +120,33 @@ describe('Testing bots', () => {
     bot.receiveHealing('test', 2);
     expect(bot.destroyed).toBeFalsy();
     expect(bot.currentHealth).toEqual(2);
+  });
+
+  describe('heal amount', () => {
+    it('is set to the restored health and cleared by the scheduled callback after the animation delay', () => {
+      const scheduled: { callback: () => void; delay: number }[] = [];
+      const capturing = createRobotRegistry({ graphics, scheduler: (callback, delay) => scheduled.push({ callback, delay }) });
+      const bot = capturing.createRobotUsingTypeName('hunter') as RobotClass;
+      bot.receiveDamage('test', 5);
+      scheduled.length = 0;
+      bot.receiveHealing('test', 3);
+      expect(bot.healed).toBe(3);
+      expect(bot.beingHealed).toBe(true);
+      expect(scheduled).toHaveLength(1);
+      expect(scheduled[0].delay).toBe(100 * getGameSpeed());
+      scheduled[0].callback();
+      expect(bot.healed).toBe(0);
+      expect(bot.beingHealed).toBe(false);
+    });
+
+    it('is capped to the health missing, falling back to the nominal heal at full health', () => {
+      const bot = registry.createRobotUsingTypeName('hunter') as RobotClass;
+      bot.receiveDamage('test', 2);
+      bot.receiveHealing('test', 50);
+      expect(bot.healed).toBe(2);
+      bot.receiveHealing('test', 4);
+      expect(bot.healed).toBe(4);
+    });
   });
 
   describe('Box', () => {
