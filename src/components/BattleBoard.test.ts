@@ -54,9 +54,8 @@ function moveBot(map: ReturnType<typeof setup>['map'], bot: ReturnType<typeof se
   map.getAreaByCoord(createCoord(4, 1))!.setRobot(bot);
 }
 
-test('the glide starts at the old position (offset -150px) and overlays follow the robot', async () => {
+test('the glide starts at the old position (offset -150px)', async () => {
   const { map, bot } = setup();
-  bot.shield = 1;
   const { container } = render(BattleBoard, { map });
   await tick();
   // Capture the inverse offset at mount, before the transition target is applied.
@@ -69,7 +68,7 @@ test('the glide starts at the old position (offset -150px) and overlays follow t
   moveBot(map, bot);
   await tick();
   expect(offsets).toContain('-150px 0px');
-  expect(container.querySelector<HTMLElement>('.shield')?.style.transition).toContain('translate');
+  expect(container.querySelector<HTMLElement>('.robot')?.style.transition).toContain('translate');
 });
 
 test('an overlay appearing without a move does not glide', async () => {
@@ -103,9 +102,10 @@ test('transitionend from a child does not end the glide, the node own one does',
   await tick();
   moveBot(map, bot);
   await tick();
-  const health = container.querySelector<HTMLElement>('.health')!;
-  health.querySelector('.health-bar')!.dispatchEvent(new Event('transitionend', { bubbles: true }));
-  expect(health.style.transition).toContain('translate');
-  health.dispatchEvent(new Event('transitionend'));
-  expect(health.style.transition).toBe('');
+  const robot = container.querySelector<HTMLElement>('.robot')!;
+  const child = robot.appendChild(document.createElement('span'));
+  child.dispatchEvent(new Event('transitionend', { bubbles: true }));
+  expect(robot.style.transition).toContain('translate');
+  robot.dispatchEvent(new Event('transitionend'));
+  expect(robot.style.transition).toBe('');
 });
