@@ -1,4 +1,4 @@
-import { createCoord, createMap } from './area.svelte';
+import { createCoord, createMap, notifyAttack } from './area.svelte';
 import type { Area, AreaMap } from './area.svelte';
 import { createGameState } from './game.svelte';
 import type { GameState } from './game.svelte';
@@ -118,6 +118,7 @@ export class Venture {
       this.monsters.removeBot(enemy);
       this.gameState.removeBotFromQueue(enemy);
     } else {
+      notifyAttack(avatar);
       enemy.receiveDamage(avatar.type.typeName, avatar.type.meleeDamage ?? 0, this.map);
     }
   }

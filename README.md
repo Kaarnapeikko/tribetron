@@ -26,7 +26,7 @@ Static assets (images, level JSON, music) live in `public/`.
 
 Bots play `public/sfx/move.wav` when they move, if sound effects are switched on (off by default, separate from the music toggle). A robot type can override the clip with `moveSound`, a path relative to `public/`, for example `moveSound: 'sfx/heavy-step.wav'`.
 
-Bots play `public/sfx/attack.wav` when they are attacked, under the same sound effects toggle. A robot type can override the clip with `attackSound`, for example `attackSound: 'sfx/clang.wav'`.
+Bots play `public/sfx/attack.wav` when they attack, under the same sound effects toggle. A robot type can override the clip with `attackSound`, for example `attackSound: 'sfx/clang.wav'`.
 
 ## Deployment
 

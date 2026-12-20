@@ -94,15 +94,18 @@ describe('Testing bots', () => {
     expect(bot.currentHealth).toEqual(0);
   });
 
-  it('notifies the attack listener when damaged but not on healing', () => {
-    const bot = registry.createRobot(registry.getTypesAsObjects()[1]);
+  it('notifies the attack listener with the attacker, not on healing or sourceless damage', () => {
+    const types = registry.getTypesAsObjects();
+    const bot = registry.createRobot(types[1]);
+    const attacker = registry.createRobot(types[2]);
     const listener = vi.fn();
     setAttackListener(listener);
     try {
       bot.receiveHealing('test', 1);
+      bot.receiveDamage('mine', 1);
       expect(listener).not.toHaveBeenCalled();
-      bot.receiveDamage('test', 1);
-      expect(listener).toHaveBeenCalledExactlyOnceWith(bot);
+      bot.receiveDamage('test', 1, undefined, attacker);
+      expect(listener).toHaveBeenCalledExactlyOnceWith(attacker);
     } finally {
       setAttackListener(undefined);
     }

@@ -66,7 +66,7 @@ export class Robot implements RobotInterface {
 
   receiveDamage(source: string, damage: number, map?: unknown, sourceBot?: RobotInterface, melee?: boolean): void {
     if (this.destroyed) return;
-    notifyAttack(this);
+    if (sourceBot) notifyAttack(sourceBot);
     if (this.shield > 0) {
       this.shield--;
       return;
