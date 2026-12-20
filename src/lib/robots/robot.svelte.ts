@@ -1,6 +1,7 @@
 import { add } from '../battlelog.svelte';
 import { notifyAttack, type AreaMap, type Scheduler } from '../area.svelte';
 import { getGameSpeed } from '../settings';
+import type { GraphicsUtil } from './graphics';
 import type { Robot as RobotInterface, RobotType, Team } from '../types';
 
 const defaultScheduler: Scheduler = (callback, delayMs) => {
@@ -25,6 +26,7 @@ export class Robot implements RobotInterface {
   constructor(
     public type: RobotType,
     private scheduler: Scheduler = defaultScheduler,
+    private graphics?: GraphicsUtil,
   ) {
     this.typeName = type.typeName;
     this.currentHealth = type.maxHealth;
@@ -67,6 +69,11 @@ export class Robot implements RobotInterface {
   receiveDamage(source: string, damage: number, map?: unknown, sourceBot?: RobotInterface, melee?: boolean): void {
     if (this.destroyed) return;
     if (sourceBot) notifyAttack(sourceBot);
+    if (melee && sourceBot && map && this.graphics) {
+      const attackerArea = (map as AreaMap).findAreaWhereBotIs(sourceBot);
+      const targetArea = (map as AreaMap).findAreaWhereBotIs(this);
+      if (attackerArea && targetArea) this.graphics.drawLunge(attackerArea, targetArea);
+    }
     if (this.shield > 0) {
       this.shield--;
       return;

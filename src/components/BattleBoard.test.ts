@@ -3,6 +3,7 @@ import { tick } from 'svelte';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createCoord, createMap } from '../lib/area.svelte';
 import { getLog } from '../lib/battlelog.svelte';
+import { noGraphics } from '../lib/robots/graphics';
 import { createRobotRegistry } from '../lib/robots/registry';
 import { createTeam } from '../lib/team';
 import BattleBoard from './BattleBoard.svelte';
@@ -11,7 +12,7 @@ afterEach(() => vi.restoreAllMocks());
 
 function setup() {
   getLog().reset();
-  const registry = createRobotRegistry({ graphics: { drawLazer: vi.fn() }, scheduler: () => undefined });
+  const registry = createRobotRegistry({ graphics: noGraphics, scheduler: () => undefined });
   const map = createMap(6, 3);
   const bot = registry.createRobotUsingTypeName('hunter');
   map.tryToPlaceRobot(bot, createCoord(1, 1));
