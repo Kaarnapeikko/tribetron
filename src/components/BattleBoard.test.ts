@@ -1,0 +1,111 @@
+import { render } from '@testing-library/svelte';
+import { tick } from 'svelte';
+import { afterEach, expect, test, vi } from 'vitest';
+import { createCoord, createMap } from '../lib/area.svelte';
+import { getLog } from '../lib/battlelog.svelte';
+import { createRobotRegistry } from '../lib/robots/registry';
+import { createTeam } from '../lib/team';
+import BattleBoard from './BattleBoard.svelte';
+
+afterEach(() => vi.restoreAllMocks());
+
+function setup() {
+  getLog().reset();
+  const registry = createRobotRegistry({ graphics: { drawLazer: vi.fn() }, scheduler: () => undefined });
+  const map = createMap(6, 3);
+  const bot = registry.createRobotUsingTypeName('hunter');
+  map.tryToPlaceRobot(bot, createCoord(1, 1));
+  createTeam('team', [bot], false);
+  // Lay the cells out 50px apart so a robot's position follows its cell.
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const cell = this.closest('td');
+    const left = cell ? (cell as HTMLTableCellElement).cellIndex * 50 : 0;
+    return { left, top: 0, right: left, bottom: 0, width: 50, height: 50, x: left, y: 0, toJSON: () => ({}) };
+  });
+  return { map, bot };
+}
+
+test('a robot is not animated on first render', async () => {
+  const { map } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  const robot = container.querySelector<HTMLElement>('.robot');
+  expect(robot?.style.transition).toBe('');
+  expect(robot?.style.getPropertyValue('translate')).toBe('');
+});
+
+test('a robot that moves to another cell transitions from its old position', async () => {
+  const { map, bot } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  const from = map.getAreaByCoord(createCoord(1, 1))!;
+  const to = map.getAreaByCoord(createCoord(4, 1))!;
+  from.setRobot(null);
+  to.setRobot(bot);
+  await tick();
+  const robot = container.querySelector<HTMLElement>('.robot');
+  expect(robot?.closest('td')?.cellIndex).toBe(4);
+  expect(robot?.style.transition).toContain('translate');
+  expect(robot?.style.getPropertyValue('translate')).toMatch(/^0px/);
+});
+
+function moveBot(map: ReturnType<typeof setup>['map'], bot: ReturnType<typeof setup>['bot']) {
+  map.getAreaByCoord(createCoord(1, 1))!.setRobot(null);
+  map.getAreaByCoord(createCoord(4, 1))!.setRobot(bot);
+}
+
+test('the glide starts at the old position (offset -150px) and overlays follow the robot', async () => {
+  const { map, bot } = setup();
+  bot.shield = 1;
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  // Capture the inverse offset at mount, before the transition target is applied.
+  const offsets: string[] = [];
+  const set = CSSStyleDeclaration.prototype.setProperty;
+  vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty').mockImplementation(function (this: CSSStyleDeclaration, n, v, p) {
+    if (n === 'translate') offsets.push(v as string);
+    return set.call(this, n, v, p);
+  });
+  moveBot(map, bot);
+  await tick();
+  expect(offsets).toContain('-150px 0px');
+  expect(container.querySelector<HTMLElement>('.shield')?.style.transition).toContain('translate');
+});
+
+test('an overlay appearing without a move does not glide', async () => {
+  const { map, bot } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  moveBot(map, bot);
+  await tick();
+  bot.shield = 2;
+  await tick();
+  const shield = container.querySelector<HTMLElement>('.shield');
+  expect(shield).not.toBeNull();
+  expect(shield?.style.transition).toBe('');
+  expect(shield?.style.getPropertyValue('translate')).toBe('');
+});
+
+test('no glide with reduced motion', async () => {
+  const { map, bot } = setup();
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} }));
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  moveBot(map, bot);
+  await tick();
+  expect(container.querySelector<HTMLElement>('.robot')?.style.transition).toBe('');
+  vi.unstubAllGlobals();
+});
+
+test('transitionend from a child does not end the glide, the node own one does', async () => {
+  const { map, bot } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  moveBot(map, bot);
+  await tick();
+  const health = container.querySelector<HTMLElement>('.health')!;
+  health.querySelector('.health-bar')!.dispatchEvent(new Event('transitionend', { bubbles: true }));
+  expect(health.style.transition).toContain('translate');
+  health.dispatchEvent(new Event('transitionend'));
+  expect(health.style.transition).toBe('');
+});
