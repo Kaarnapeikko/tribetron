@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createArea, createCoord, createMap, setMoveListener } from './area.svelte';
+import { createArea, createCoord, createMap, EXPLOSION_MS, explosionBaseMs, setMoveListener } from './area.svelte';
 import { createTrap, Mine } from './trap';
 import { fakeRobot } from './testdoubles';
 
@@ -60,6 +60,19 @@ describe('Testing Areas and Map', () => {
     scheduled[0]();
     expect(area.explosion).toBe(false);
     expect(area.nuke).toBe(false);
+  });
+
+  it('schedules explosion clearing by kind and game speed', () => {
+    const delays: number[] = [];
+    const area = createArea(1, 1, false, (_cb, ms) => delays.push(ms));
+    area.setExplosion(false);
+    area.setExplosion(true);
+    area.setExplosion(false, true);
+    expect(delays[0]).toBeLessThan(delays[1]);
+    expect(delays[1]).toBeLessThan(delays[2]);
+    expect(explosionBaseMs(false)).toBe(EXPLOSION_MS.small);
+    expect(explosionBaseMs(true)).toBe(EXPLOSION_MS.big);
+    expect(explosionBaseMs(false, true)).toBe(EXPLOSION_MS.nuke);
   });
 
   it('moves a bot and triggers a trap', () => {

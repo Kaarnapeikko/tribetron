@@ -151,3 +151,29 @@ test('status animation classes follow the robot flags', async () => {
   expect(container.querySelector('.shield')?.classList.contains('shield_pulse')).toBe(true);
   expect(container.querySelector('.robot')?.classList.contains('hack_glitch')).toBe(true);
 });
+
+test('explosions and nukes get timed animation durations and a nuke shakes the board', async () => {
+  const { map } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  const area = map.getAreaByCoord(createCoord(3, 1))!;
+  area.setExplosion(true);
+  await tick();
+  const explosion = container.querySelector<HTMLElement>('.explosion');
+  expect(explosion?.style.getPropertyValue('--fx-ms')).toMatch(/^\d+(\.\d+)?ms$/);
+  expect(container.querySelector('table.nuke_active')).toBeNull();
+  area.setExplosion(false, true);
+  await tick();
+  expect(container.querySelector('table.nuke_active')).not.toBeNull();
+  expect(container.querySelector('.nuke')).not.toBeNull();
+});
+
+test('a destroyed robot gets the destroy animation class before the broken sprite', async () => {
+  const { map, bot } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  bot.destroyed = true;
+  await tick();
+  expect(container.querySelector('.robot.robot_destroyed')).not.toBeNull();
+  expect(container.querySelector('.broken')).not.toBeNull();
+});

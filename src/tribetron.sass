@@ -706,3 +706,83 @@ div.projectile-cannoneer
 @media (prefers-reduced-motion: reduce)
   .stunned, .shield_pulse, .hack_glitch
     animation: none
+
+// Destruction, explosion and nuke animations. Durations come from --fx-ms (game speed scaled, zero under reduced motion in JS).
+.robot_destroyed
+  animation: bot-destroy var(--fx-ms, 400ms) ease-in forwards
+
+.broken
+  animation: bot-broken-in var(--fx-ms, 500ms) ease-out
+
+.explosion
+  transform-origin: 50% 50%
+  animation: explosion-burst var(--fx-ms, 350ms) ease-out forwards
+
+.nuke
+  transform-origin: 50% 50%
+  animation: nuke-burst var(--fx-ms, 900ms) ease-out forwards
+
+.nuke_active
+  animation: nuke-shake var(--fx-ms, 900ms) linear
+
+@keyframes bot-destroy
+  0%
+    opacity: 1
+    translate: 0 0
+  20%
+    translate: -3px 0
+  40%
+    translate: 3px 0
+  60%
+    translate: -2px 0
+  80%
+    translate: 2px 0
+  100%
+    opacity: 0
+    translate: 0 0
+
+@keyframes bot-broken-in
+  0%, 50%
+    opacity: 0
+  100%
+    opacity: 1
+
+@keyframes explosion-burst
+  0%
+    transform: scale(0.3)
+    opacity: 1
+  100%
+    transform: scale(1.2)
+    opacity: 0
+
+@keyframes nuke-burst
+  0%
+    transform: scale(0.4)
+    opacity: 1
+    filter: brightness(3)
+  100%
+    transform: scale(1.5)
+    opacity: 0
+    filter: brightness(1)
+
+@keyframes nuke-shake
+  0%
+    filter: brightness(3)
+    translate: 0 0
+  15%
+    translate: -5px 3px
+  30%
+    translate: 5px -3px
+  45%
+    translate: -4px -2px
+  60%
+    translate: 3px 2px
+  80%
+    translate: -1px 1px
+  100%
+    filter: brightness(1)
+    translate: 0 0
+
+@media (prefers-reduced-motion: reduce)
+  .robot_destroyed, .broken, .explosion, .nuke, .nuke_active
+    animation: none

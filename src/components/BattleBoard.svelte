@@ -1,6 +1,7 @@
 <script lang="ts">
   import { fade, scale } from 'svelte/transition';
   import { feedbackTimings, motionDuration, scaledMotionDuration } from '../lib/actions';
+  import { EXPLOSION_MS, explosionBaseMs } from '../lib/area.svelte';
   import type { Area, AreaMap } from '../lib/area.svelte';
   import type { Robot } from '../lib/robots/robot.svelte';
 
@@ -16,6 +17,8 @@
   const { map, actionPossible = () => false, onAreaClick, isClickable = () => false }: Props = $props();
 
   const rows = $derived(Array.from({ length: map.height }, (_, y) => map.getAreasByRow(y)));
+
+  const nukeActive = $derived(rows.some((areas) => areas.some((area) => area.nuke)));
 
   /** Last known position of each robot, relative to the table (so scrolling does not matter). */
   let lastPositions = new WeakMap<Robot, { x: number; y: number }>();
@@ -93,7 +96,7 @@
 <svelte:window onresize={forgetPositions} />
 
 <!-- The table keeps the class "game": graphics.drawLazer locates cells with "table.game tr". -->
-<table class="table-bordered game centered">
+<table class={['table-bordered game centered', nukeActive && 'nuke_active']} style:--fx-ms="{scaledMotionDuration(EXPLOSION_MS.nuke)}ms">
   <tbody>
     {#each rows as areas, y (y)}
       <tr>
@@ -104,8 +107,8 @@
             onclick={() => onAreaClick?.(area)}
           >
             {#if bot}
-              <div class={['robot', bot.getTypeClass(), bot.hackGlitch && 'hack_glitch']} style:--fx-ms="{scaledMotionDuration(400)}ms" data-bot={bot.type.typeName} use:glide={{ bot, kind: 'robot' }}></div>
-              {#if bot.destroyed}<div class="broken" use:glide={{ bot, kind: 'broken' }}></div>{/if}
+              <div class={['robot', bot.getTypeClass(), bot.hackGlitch && 'hack_glitch', bot.destroyed && 'robot_destroyed']} style:--fx-ms="{scaledMotionDuration(400)}ms" data-bot={bot.type.typeName} use:glide={{ bot, kind: 'robot' }}></div>
+              {#if bot.destroyed}<div class="broken" style:--fx-ms="{scaledMotionDuration(500)}ms" use:glide={{ bot, kind: 'broken' }}></div>{/if}
               {#if !bot.destroyed && bot.stunned > 0}<div class="stunned" style:--fx-ms="{scaledMotionDuration(800)}ms" use:glide={{ bot, kind: 'stunned' }}></div>{/if}
               {#if !bot.destroyed && bot.shield > 0}<div
                   class={['shield', bot.shieldBlocked && 'shield_pulse']}
@@ -136,9 +139,12 @@
             {#if area.loot}<div class="loot {area.loot.cssName}"></div>{/if}
             {#if area.trap}<div class="trap {area.trap.trapType.cssName}"></div>{/if}
             {#if area.explosion}
-              <img class={['explosion', area.bigExplosion && 'explosion_big']} src="img/explosion.png" alt="" />
+              <img
+                class={['explosion', area.bigExplosion && 'explosion_big']}
+                style:--fx-ms="{scaledMotionDuration(explosionBaseMs(area.bigExplosion, false))}ms"
+                src="img/explosion.png" alt="" />
             {/if}
-            {#if area.nuke}<img class="nuke" src="img/nuke.png" alt="" />{/if}
+            {#if area.nuke}<img class="nuke" style:--fx-ms="{scaledMotionDuration(EXPLOSION_MS.nuke)}ms" src="img/nuke.png" alt="" />{/if}
           </td>
         {/each}
       </tr>
