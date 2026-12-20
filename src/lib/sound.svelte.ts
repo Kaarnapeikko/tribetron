@@ -8,6 +8,7 @@ export const SOUND_ON_IMG = 'img/soundOn.png';
 export const SOUND_OFF_IMG = 'img/soundOff.png';
 
 export const DEFAULT_MOVE_SOUND = 'sfx/move.wav';
+export const DEFAULT_ATTACK_SOUND = 'sfx/attack.wav';
 
 /** Port of SoundController. The audio element is created on the first toggle. */
 export class Sound {
@@ -26,6 +27,15 @@ export class Sound {
 
   /** Plays a movement sound on a fresh audio element so overlapping plays work. No-op while effects are off. */
   playMove(src: string = DEFAULT_MOVE_SOUND): void {
+    this.playEffect(src);
+  }
+
+  /** Plays an attack sound when a robot is attacked. No-op while effects are off. */
+  playAttack(src: string = DEFAULT_ATTACK_SOUND): void {
+    this.playEffect(src);
+  }
+
+  private playEffect(src: string): void {
     if (!this.effectsOn) return;
     try {
       Promise.resolve(this.createEffect(src).play()).catch(() => undefined);

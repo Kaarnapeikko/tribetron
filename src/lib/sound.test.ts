@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { DEFAULT_MOVE_SOUND, SOUND_OFF_IMG, SOUND_ON_IMG, Sound } from './sound.svelte';
+import { DEFAULT_ATTACK_SOUND, DEFAULT_MOVE_SOUND, SOUND_OFF_IMG, SOUND_ON_IMG, Sound } from './sound.svelte';
 
 function setup() {
   const audio = { currentTime: 0, play: vi.fn(), pause: vi.fn() };
@@ -58,6 +58,17 @@ test('playMove uses an overriding clip and toggling is independent of music', ()
   expect(sound.playing).toBe(false);
   sound.toggleEffects();
   expect(sound.effectsOn).toBe(false);
+});
+
+test('playAttack uses the default clip, an override, and respects the toggle', () => {
+  const { sound, createEffect } = setupEffects();
+  sound.playAttack();
+  expect(createEffect).not.toHaveBeenCalled();
+  sound.toggleEffects();
+  sound.playAttack();
+  expect(createEffect).toHaveBeenLastCalledWith(DEFAULT_ATTACK_SOUND);
+  sound.playAttack('sfx/custom.wav');
+  expect(createEffect).toHaveBeenLastCalledWith('sfx/custom.wav');
 });
 
 test('playMove swallows rejected play promises', async () => {
