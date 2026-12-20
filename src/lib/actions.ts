@@ -73,3 +73,8 @@ export function feedbackTimings(): { floatMs: number; barMs: number; trailDelayM
     trailDelayMs: motionDuration(400 * speed),
   };
 }
+
+/** Like `motionDuration`, but also scaled by the game speed so animations keep pace with the turn timing. */
+export function scaledMotionDuration(ms: number): number {
+  return motionDuration(ms * getGameSpeed());
+}

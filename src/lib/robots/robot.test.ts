@@ -513,4 +513,43 @@ describe('Robot serialization', () => {
     bot.receiveDamage('test', 1);
     expect(JSON.parse(JSON.stringify(bot))).toEqual({ typeName: 'box', currentHealth: bot.type.maxHealth - 1 });
   });
+
+  describe('status animation flags', () => {
+    const makeBot = () => {
+      const callbacks: Array<() => void> = [];
+      const reg = createRobotRegistry({ graphics: { drawLazer: vi.fn(), drawLunge: vi.fn(), drawProjectile: vi.fn() }, scheduler: (cb) => callbacks.push(cb) });
+      const bot = reg.createRobotUsingTypeName('hunter');
+      createTeam('t', [bot], false);
+      return { bot, callbacks };
+    };
+
+    it('flags a blocked hit on the shield and clears it afterwards', () => {
+      const { bot, callbacks } = makeBot();
+      bot.shield = 1;
+      bot.receiveDamage('test', 10);
+      expect(bot.shieldBlocked).toBe(true);
+      expect(bot.currentHealth).toBe(bot.type.maxHealth);
+      callbacks.forEach((cb) => cb());
+      expect(bot.shieldBlocked).toBe(false);
+    });
+
+    it('does not flag a shield block when damage goes through', () => {
+      const { bot } = makeBot();
+      bot.receiveDamage('test', 10);
+      expect(bot.shieldBlocked).toBe(false);
+    });
+
+    it('flags a glitch when hacked toggles and clears it afterwards', () => {
+      const { bot, callbacks } = makeBot();
+      bot.hacked = true;
+      expect(bot.hacked).toBe(true);
+      expect(bot.hackGlitch).toBe(true);
+      callbacks.forEach((cb) => cb());
+      expect(bot.hackGlitch).toBe(false);
+      bot.hacked = true;
+      expect(bot.hackGlitch).toBe(false);
+      bot.hacked = false;
+      expect(bot.hackGlitch).toBe(true);
+    });
+  });
 });

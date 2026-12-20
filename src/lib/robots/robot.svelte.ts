@@ -22,7 +22,11 @@ export class Robot implements RobotInterface {
   beingHealed = $state(false);
   /** Health actually restored by the latest heal (the nominal heal if nothing was restored). Cleared with `beingHealed`. */
   healed = $state(0);
-  hacked = $state<boolean | undefined>();
+  /** True briefly after the shield absorbed a hit, for the pulse animation. */
+  shieldBlocked = $state(false);
+  /** True briefly after `hacked` toggled, for the glitch animation. */
+  hackGlitch = $state(false);
+  private hackedState = $state<boolean | undefined>();
   team!: Team;
 
   constructor(
@@ -32,6 +36,19 @@ export class Robot implements RobotInterface {
   ) {
     this.typeName = type.typeName;
     this.currentHealth = type.maxHealth;
+  }
+
+  get hacked(): boolean | undefined {
+    return this.hackedState;
+  }
+
+  set hacked(value: boolean | undefined) {
+    if (value === this.hackedState) return;
+    this.hackedState = value;
+    this.hackGlitch = true;
+    this.afterAnimationDelay(() => {
+      this.hackGlitch = false;
+    });
   }
 
   private afterAnimationDelay(callback: () => void): void {
@@ -78,6 +95,10 @@ export class Robot implements RobotInterface {
     }
     if (this.shield > 0) {
       this.shield--;
+      this.shieldBlocked = true;
+      this.afterAnimationDelay(() => {
+        this.shieldBlocked = false;
+      });
       return;
     }
     this.currentHealth = Math.max(0, this.currentHealth - damage);

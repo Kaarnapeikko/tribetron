@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { fade } from 'svelte/transition';
-  import { feedbackTimings, motionDuration } from '../lib/actions';
+  import { fade, scale } from 'svelte/transition';
+  import { feedbackTimings, motionDuration, scaledMotionDuration } from '../lib/actions';
   import type { Area, AreaMap } from '../lib/area.svelte';
   import type { Robot } from '../lib/robots/robot.svelte';
 
@@ -104,10 +104,16 @@
             onclick={() => onAreaClick?.(area)}
           >
             {#if bot}
-              <div class="robot {bot.getTypeClass()}" data-bot={bot.type.typeName} use:glide={{ bot, kind: 'robot' }}></div>
+              <div class={['robot', bot.getTypeClass(), bot.hackGlitch && 'hack_glitch']} style:--fx-ms="{scaledMotionDuration(400)}ms" data-bot={bot.type.typeName} use:glide={{ bot, kind: 'robot' }}></div>
               {#if bot.destroyed}<div class="broken" use:glide={{ bot, kind: 'broken' }}></div>{/if}
-              {#if !bot.destroyed && bot.stunned > 0}<div class="stunned" use:glide={{ bot, kind: 'stunned' }}></div>{/if}
-              {#if !bot.destroyed && bot.shield > 0}<div class="shield" use:glide={{ bot, kind: 'shield' }}></div>{/if}
+              {#if !bot.destroyed && bot.stunned > 0}<div class="stunned" style:--fx-ms="{scaledMotionDuration(800)}ms" use:glide={{ bot, kind: 'stunned' }}></div>{/if}
+              {#if !bot.destroyed && bot.shield > 0}<div
+                  class={['shield', bot.shieldBlocked && 'shield_pulse']}
+                  style:--fx-ms="{scaledMotionDuration(300)}ms"
+                  in:scale={{ duration: scaledMotionDuration(250), start: 0.4 }}
+                  out:scale={{ duration: scaledMotionDuration(250), start: 0.4 }}
+                  use:glide={{ bot, kind: 'shield' }}
+                ></div>{/if}
               {@const timings = feedbackTimings()}
               {@const percent = bot.calculatePercentageOfHealth()}
               <div
