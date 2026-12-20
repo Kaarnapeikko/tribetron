@@ -105,12 +105,4 @@ describe('campaign progress', () => {
     expect(campaignService.campaignProgress([], 'a')).toBe(0);
     expect(campaignService.campaignProgress(['a'], 'missing')).toBe(0);
   });
-
-  it('grows when the campaign advances', () => {
-    campaignService.reset();
-    const campaign = create();
-    expect(campaign.progress()).toBe(0);
-    campaign.advanceCampaign();
-    expect(campaign.progress()).toBeCloseTo(1 / 3);
-  });
 });

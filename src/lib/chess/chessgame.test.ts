@@ -67,8 +67,8 @@ test('records the player move and the reply', () => {
   game.selectPiece(4, 6);
   game.selectPiece(4, 4);
   expect(game.lastMoves).toEqual([
-    { from: { x: 4, y: 6 }, to: { x: 4, y: 4 }, captured: false },
-    { from: { x: 3, y: 1 }, to: { x: 3, y: 3 }, captured: false },
+    { from: { x: 4, y: 6 }, to: { x: 4, y: 4 }, captured: false, id: 1 },
+    { from: { x: 3, y: 1 }, to: { x: 3, y: 3 }, captured: false, id: 2 },
   ]);
   expect(game.moveId).toBe(2);
 });

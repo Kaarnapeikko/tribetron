@@ -17,11 +17,18 @@
     else if (!game) router.navigate('/game');
   });
 
-  function moveClass(x: number, y: number): string {
-    for (const move of game?.lastMoves ?? []) {
-      if (move.to.x === x && move.to.y === y) return move.captured ? 'chess_capture' : 'chess_move';
+  /** The newest move that ended on the square, so older moves keep their key and do not replay. */
+  function moveAt(x: number, y: number) {
+    const moves = game?.lastMoves ?? [];
+    for (let i = moves.length - 1; i >= 0; i--) {
+      if (moves[i].to.x === x && moves[i].to.y === y) return moves[i];
     }
-    return '';
+    return undefined;
+  }
+
+  function moveClass(x: number, y: number): string {
+    const move = moveAt(x, y);
+    return move ? (move.captured ? 'chess_capture' : 'chess_move') : '';
   }
 
   function skip(): void {
@@ -47,7 +54,7 @@
                   onclick={() => game.selectPiece(x, y)}
                   class={[game.isMovable(x, y) && 'floor-clickable', (x + y) % 2 !== 0 ? 'bg-white' : 'bg-black']}
                 >
-                  {#key moveClass(x, y) ? game.moveId : 0}
+                  {#key moveAt(x, y)?.id ?? 0}
                     <div class="robot {getCssNameForPiece(slot)} {moveClass(x, y)}" style:--fx-ms="{scaledMotionDuration(350)}ms"></div>
                   {/key}
                 </td>

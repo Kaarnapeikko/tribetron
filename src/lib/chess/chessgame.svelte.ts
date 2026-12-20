@@ -16,6 +16,8 @@ export interface ChessMove {
   from: { x: number; y: number };
   to: { x: number; y: number };
   captured: boolean;
+  /** Value of `ChessGame.moveId` when the move was made, used to restart its animation. */
+  id?: number;
 }
 
 function countPieces(board: readonly (readonly number[])[]): number {
@@ -103,8 +105,8 @@ export class ChessGame {
   private recordMove(before: number[][]): void {
     const move = detectMove(before, this.chess.board);
     if (!move) return;
-    this.lastMoves = [...this.lastMoves, move];
     this.moveId++;
+    this.lastMoves = [...this.lastMoves, { ...move, id: this.moveId }];
   }
 
   private checkState(): void {

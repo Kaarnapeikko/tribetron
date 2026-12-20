@@ -29,11 +29,6 @@ export class Campaign implements CampaignInterface {
     this.currentScenario = this.scenarios[index + 1];
   }
 
-  /** Fraction (0 to 1) of the scenarios already passed, so the current scenario counts as not yet done. */
-  progress(): number {
-    return campaignProgress(this.scenarios, this.currentScenario);
-  }
-
   isCompleted(): boolean {
     return this.scenarios.indexOf(this.currentScenario) + 1 >= this.scenarios.length;
   }

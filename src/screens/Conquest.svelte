@@ -59,7 +59,7 @@
             <tr>
               {#each row as piece, x (x)}
                 <td class={['floor', conquest.isSelectable(piece, true) && 'floor-clickable']} onclick={() => select(piece)}>
-                  {#key captureClass(piece) ? conquest.moveId : 0}
+                  {#key captureClass(piece) ? (conquest.pieceMoveIds.get(piece) ?? 0) : 0}
                     <div class="robot {piece.getClass()} {captureClass(piece)}" style:--fx-ms="{scaledMotionDuration(400)}ms"></div>
                   {/key}
                 </td>

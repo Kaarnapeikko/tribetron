@@ -1,3 +1,5 @@
+import { SvelteMap } from 'svelte/reactivity';
+
 /** One square of the conquest board. */
 export class ConquestPiece {
   playerPiece = $state(false);
@@ -46,6 +48,8 @@ export class Conquest {
   capturedPieces = $state.raw<ConquestPiece[]>([]);
   /** Changes with every move so the screen can restart the animation. */
   moveId = $state(0);
+  /** Id of the move that last placed or captured each piece, so an animation is not replayed by a later move. */
+  pieceMoveIds = new SvelteMap<ConquestPiece, number>();
 
   constructor(
     readonly width: number,
@@ -116,6 +120,7 @@ export class Conquest {
     this.placedPieces = [...this.placedPieces, target];
     this.capturedPieces = [...this.capturedPieces, ...captured];
     this.moveId++;
+    for (const piece of [target, ...captured]) this.pieceMoveIds.set(piece, this.moveId);
   }
 
   getAmountOfPieces(player: boolean): number {
@@ -172,6 +177,7 @@ export class Conquest {
     }
     this.placedPieces = [];
     this.capturedPieces = [];
+    this.pieceMoveIds.clear();
     this.movePiece(this.selected, piece);
     this.selected = undefined;
     this.playAITurn(random);

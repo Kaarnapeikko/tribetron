@@ -27,6 +27,19 @@
     else if (scenario?.type !== 'pairs') router.navigate('/game');
   });
 
+  /** Restarts a running CSS animation when the card is part of a newer result, without remounting the focusable button. */
+  function restartAnimation(node: HTMLElement, id: number | undefined) {
+    void id;
+    return {
+      update() {
+        for (const animation of node.getAnimations?.() ?? []) {
+          animation.cancel();
+          animation.play();
+        }
+      },
+    };
+  }
+
   function pulse(card: PairsGame['rows'][number][number]): string {
     const result = game?.lastResult;
     return result && result.cards.includes(card) ? `${result.kind}_pulse` : '';
@@ -52,17 +65,16 @@
       {#each game.rows as row, rowIndex (rowIndex)}
         <div>
           {#each row as card, cardIndex (cardIndex)}
-            {#key pulse(card) ? game.lastResult?.id : 0}
-              <button
-                type="button"
-                class="robot card {card.typeName} {pulse(card)}"
-                style:--fx-ms="{scaledMotionDuration(400)}ms"
-                aria-label={card.turned ? card.typeName : 'Hidden card'}
-                onclick={() => game.click(card)}
-              >
-                {#if !card.turned}<img src="img/card.png" class="turned-card animate__animated animate__flipInY" alt="" />{/if}
-              </button>
-            {/key}
+            <button
+              type="button"
+              class="robot card {card.typeName} {pulse(card)}"
+              style:--fx-ms="{scaledMotionDuration(400)}ms"
+              aria-label={card.turned ? card.typeName : 'Hidden card'}
+              use:restartAnimation={pulse(card) ? game.lastResult?.id : undefined}
+              onclick={() => game.click(card)}
+            >
+              {#if !card.turned}<img src="img/card.png" class="turned-card animate__animated animate__flipInY" alt="" />{/if}
+            </button>
           {/each}
         </div>
       {/each}
