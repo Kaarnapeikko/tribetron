@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { Snippet } from 'svelte';
+  import { fade, scale } from 'svelte/transition';
+  import { scaledMotionDuration } from '../lib/actions';
 
   interface Props {
     small?: boolean;
@@ -55,6 +57,8 @@
   aria-label={label}
   tabindex="-1"
   {onkeydown}
+  in:scale|global={{ start: 0.92, duration: scaledMotionDuration(180) }}
+  out:fade|global={{ duration: scaledMotionDuration(120) }}
 >
   <div class="modal-content">
     {@render children()}

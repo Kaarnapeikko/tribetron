@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { fade, fly } from 'svelte/transition';
+  import { scaledMotionDuration } from './lib/actions';
   import { browserLocation } from './browser';
   import SoundToggle from './components/SoundToggle.svelte';
   import { createRobotRegistry } from './lib/robots/registry';
@@ -57,11 +59,12 @@
 </script>
 
 <main>
-  <div class="title" role="img" aria-label={title}></div>
+  <div class="title" role="img" aria-label={title} in:fly={{ y: -30, duration: scaledMotionDuration(600) }}></div>
   <h1 class="sr-only">{title}</h1>
   <SoundToggle {sound} />
   <div class="container">
     {#key router.path + JSON.stringify(router.params)}
+     <div class="route" in:fade={{ duration: scaledMotionDuration(150) }}>
       {#if router.path === '/'}
         <Main />
       {:else if router.path === '/game'}
@@ -95,6 +98,7 @@
       {:else if router.path === '/chess'}
         <Chess />
       {/if}
+     </div>
     {/key}
   </div>
 </main>

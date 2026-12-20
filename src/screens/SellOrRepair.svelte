@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { scaledMotionDuration } from '../lib/actions';
   import ModalFrame from '../components/ModalFrame.svelte';
   import { getRouter } from '../lib/router.svelte';
   import { getSession, repairPrice, sellPrice } from '../lib/session.svelte';
@@ -13,20 +14,33 @@
   const sell = $derived(bot ? sellPrice(bot) : 0);
   const cannotRepair = $derived(!bot || session.money < repair || bot.currentHealth >= bot.type.maxHealth);
 
+  let feedback = $state<'' | 'repaired' | 'sold'>('');
+
+  /** Shows a brief cue, then returns to the shop. Navigates immediately under reduced motion. */
+  function finish(kind: 'repaired' | 'sold'): void {
+    const ms = scaledMotionDuration(250);
+    if (ms <= 0) {
+      router.navigate('/shop');
+      return;
+    }
+    feedback = kind;
+    setTimeout(() => router.navigate('/shop'), ms);
+  }
+
   function repairBot(): void {
     if (bot) session.repairBot(bot);
-    router.navigate('/shop');
+    finish('repaired');
   }
 
   function sellBot(): void {
     if (bot) session.sellBot(bot);
-    router.navigate('/shop');
+    finish('sold');
   }
 </script>
 
 {#if bot}
   <ModalFrame small label="Sell or repair" onclose={() => router.navigate('/shop')}>
-    <div class="btn-group repair-shop" role="group" aria-label="Sell or repair">
+    <div class="btn-group repair-shop" class:repaired={feedback === 'repaired'} class:sold={feedback === 'sold'} role="group" aria-label="Sell or repair">
       <button style="width: 30%;" type="button" class="btn btn-tribetron" onclick={() => router.navigate('/shop')}>Cancel</button>
       <button style="width: 40%;" type="button" class="btn btn-tribetron" onclick={repairBot} disabled={cannotRepair}>Repair ({repair})</button>
       <button style="width: 30%;" type="button" class="btn btn-tribetron" onclick={sellBot}>Sell ({sell})</button>

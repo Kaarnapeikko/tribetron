@@ -45,8 +45,10 @@ async function startCampaign() {
 
 beforeEach(() => {
   localStorage.clear();
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
   setRouter(undefined);
   setSession(undefined);
@@ -232,4 +234,22 @@ test('right click on an enemy bot opens its info without the browser menu', asyn
   expect(event.defaultPrevented).toBe(true);
   expect(router.path).toBe('/botinfo');
   expect(router.params.type).toBe('hunter');
+});
+
+test('sell shows a brief cue before returning to the shop when motion is allowed', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  const { router, session } = setup('#/player');
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Level up!');
+  await fireEvent.click(screen.getByRole('button', { name: 'Ok' }));
+  await screen.findByText('Next battle');
+  session.money = 30;
+  getPlayer()!.money = 30;
+  router.navigate('/shop');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Buy hunter' }));
+  router.navigate('/sellorrepair', { bot: '0' });
+  await fireEvent.click(await screen.findByRole('button', { name: /^Sell \(/ }));
+  expect(router.path).toBe('/sellorrepair');
+  await waitFor(() => expect(document.querySelector('.repair-shop.sold')).toBeTruthy());
+  await waitFor(() => expect(router.path).toBe('/shop'));
 });

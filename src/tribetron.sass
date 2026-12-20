@@ -706,3 +706,43 @@ div.projectile-cannoneer
 @media (prefers-reduced-motion: reduce)
   .stunned, .shield_pulse, .hack_glitch
     animation: none
+
+.money
+  display: inline-block
+  &.money-up
+    color: #6c6
+  &.money-down
+    color: #e66
+
+.shop-bought
+  animation: shop-flash-good 0.4s ease-out
+.shop-denied
+  animation: shop-flash-bad 0.4s ease-out
+
+.repair-shop
+  &.repaired
+    animation: shop-flash-good 0.25s ease-out
+  &.sold
+    animation: shop-fade-out 0.25s ease-in forwards
+
+@keyframes shop-flash-good
+  from
+    background-color: rgba(100, 220, 100, 0.4)
+  to
+    background-color: transparent
+
+@keyframes shop-flash-bad
+  0%, 100%
+    transform: translateX(0)
+  25%
+    transform: translateX(-6px)
+  75%
+    transform: translateX(6px)
+
+@keyframes shop-fade-out
+  to
+    opacity: 0
+
+@media (prefers-reduced-motion: reduce)
+  .shop-bought, .shop-denied, .repair-shop.repaired, .repair-shop.sold
+    animation: none
