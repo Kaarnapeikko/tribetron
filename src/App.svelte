@@ -6,7 +6,7 @@
   import { graphics } from './lib/graphics';
   import { Router, setRouter } from './lib/router.svelte';
   import { Session, setSession } from './lib/session.svelte';
-  import { setMoveListener } from './lib/area.svelte';
+  import { setAttackListener, setMoveListener } from './lib/area.svelte';
   import { Sound } from './lib/sound.svelte';
   import Battle from './screens/Battle.svelte';
   import BotInfo from './screens/BotInfo.svelte';
@@ -47,7 +47,9 @@
   onMount(() => {
     router.start();
     setMoveListener((robot) => sound.playMove(robot.type.moveSound));
+    setAttackListener((robot) => sound.playAttack(robot.type.attackSound));
     return () => {
+      setAttackListener(undefined);
       setMoveListener(undefined);
       router.dispose();
     };

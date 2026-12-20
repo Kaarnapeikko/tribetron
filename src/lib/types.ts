@@ -23,6 +23,8 @@ export interface RobotType {
   cannotBeTeleported?: boolean;
   /** Movement sound file, relative to public/ (for example 'sfx/heavy-step.wav'). Defaults to DEFAULT_MOVE_SOUND. */
   moveSound?: string;
+  /** Attack sound file, relative to public/. Played when this robot is attacked. Defaults to DEFAULT_ATTACK_SOUND. */
+  attackSound?: string;
   unplaceable?: boolean;
   destroyEffect?(bot: Robot, map: AreaMap, team: Team): void;
   receiveDamageEffect?(sourceBot: Robot, damage: number, map: AreaMap | undefined, melee?: boolean): void;

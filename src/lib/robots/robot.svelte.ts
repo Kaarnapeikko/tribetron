@@ -1,5 +1,5 @@
 import { add } from '../battlelog.svelte';
-import type { AreaMap, Scheduler } from '../area.svelte';
+import { notifyAttack, type AreaMap, type Scheduler } from '../area.svelte';
 import { getGameSpeed } from '../settings';
 import type { Robot as RobotInterface, RobotType, Team } from '../types';
 
@@ -66,6 +66,7 @@ export class Robot implements RobotInterface {
 
   receiveDamage(source: string, damage: number, map?: unknown, sourceBot?: RobotInterface, melee?: boolean): void {
     if (this.destroyed) return;
+    notifyAttack(this);
     if (this.shield > 0) {
       this.shield--;
       return;

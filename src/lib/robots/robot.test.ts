@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCoord, createMap, type AreaMap } from '../area.svelte';
+import { createCoord, createMap, setAttackListener, type AreaMap } from '../area.svelte';
 import { getLog } from '../battlelog.svelte';
 import { createGameState } from '../game.svelte';
 import { createTeam } from '../team';
@@ -92,6 +92,20 @@ describe('Testing bots', () => {
     bot.receiveDamage('test', 900);
     expect(bot.destroyed).toBeTruthy();
     expect(bot.currentHealth).toEqual(0);
+  });
+
+  it('notifies the attack listener when damaged but not on healing', () => {
+    const bot = registry.createRobot(registry.getTypesAsObjects()[1]);
+    const listener = vi.fn();
+    setAttackListener(listener);
+    try {
+      bot.receiveHealing('test', 1);
+      expect(listener).not.toHaveBeenCalled();
+      bot.receiveDamage('test', 1);
+      expect(listener).toHaveBeenCalledExactlyOnceWith(bot);
+    } finally {
+      setAttackListener(undefined);
+    }
   });
 
   it('destroyed robot will be undestroyed if it receives healing', () => {

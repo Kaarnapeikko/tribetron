@@ -18,6 +18,17 @@ export function setMoveListener(listener: ((robot: Robot) => void) | undefined):
   moveListener = listener;
 }
 
+/** Called with the robot that was just attacked. Set by the UI to play attack sounds. */
+let attackListener: ((robot: Robot) => void) | undefined;
+
+export function setAttackListener(listener: ((robot: Robot) => void) | undefined): void {
+  attackListener = listener;
+}
+
+export function notifyAttack(robot: Robot): void {
+  attackListener?.(robot);
+}
+
 export interface Coord {
   x: number;
   y: number;
