@@ -703,6 +703,21 @@ div.projectile-cannoneer
   100%
     filter: hue-rotate(0deg)
 
+@keyframes plasma-bubble
+  0%, 100%
+    transform: scale(1)
+    filter: brightness(1)
+  50%
+    transform: scale(1.08)
+    filter: brightness(1.5)
+
+.trap-bubbling
+  animation: plasma-bubble var(--fx-ms, 1200ms) ease-in-out infinite
+
+@media (prefers-reduced-motion: reduce)
+  .trap-bubbling
+    animation: none
+
 @media (prefers-reduced-motion: reduce)
   .stunned, .shield_pulse, .hack_glitch
     animation: none

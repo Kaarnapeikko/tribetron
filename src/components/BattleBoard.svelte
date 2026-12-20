@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fade, scale } from 'svelte/transition';
-  import { feedbackTimings, motionDuration, scaledMotionDuration } from '../lib/actions';
+  import { burstStyle, feedbackTimings, motionDuration, scaledMotionDuration, sparkleStyle } from '../lib/actions';
   import { getAppearance, type Area, type AreaMap } from '../lib/area.svelte';
   import { EXPLOSION_MS, explosionBaseMs } from '../lib/area.svelte';
   import type { Robot } from '../lib/robots/robot.svelte';
@@ -122,6 +122,16 @@
     };
   }
 
+  /** Spent trap bursts out of its cell. */
+  function burst(_node: Element, params: { duration: number }) {
+    return { duration: params.duration, css: burstStyle };
+  }
+
+  /** Picked up loot sparkles away. */
+  function sparkle(_node: Element, params: { duration: number }) {
+    return { duration: params.duration, css: sparkleStyle };
+  }
+
   function botOf(area: Area): Robot | undefined {
     return (area.robot as Robot | null) ?? undefined;
   }
@@ -171,8 +181,12 @@
                 <span class="float-number float-heal" aria-hidden="true" out:floatUp={{ duration: feedbackTimings().floatMs }}>+{bot.healed}</span>
               {/if}
             {/if}
-            {#if area.loot}<div class="loot {area.loot.cssName}"></div>{/if}
-            {#if area.trap}<div class="trap {area.trap.trapType.cssName}"></div>{/if}
+            {#if area.loot}<div class="loot {area.loot.cssName}" out:sparkle={{ duration: scaledMotionDuration(500) }}></div>{/if}
+            {#if area.trap}<div
+                class={['trap', area.trap.trapType.cssName, area.trap.trapType.effect === 'bubble' && 'trap-bubbling']}
+                style:--fx-ms="{scaledMotionDuration(1200)}ms"
+                out:burst={{ duration: scaledMotionDuration(400) }}
+              ></div>{/if}
             {#if area.explosion}
               <img
                 class={['explosion', area.bigExplosion && 'explosion_big']}

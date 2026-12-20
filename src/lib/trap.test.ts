@@ -11,6 +11,13 @@ describe('traps', () => {
     area = { setTrap: vi.fn() };
   });
 
+  it('permanent traps bubble and spent traps burst', () => {
+    getTrapTypes().forEach((Type) => {
+      const type = new Type();
+      expect(type.effect).toBe(type.permanent ? 'bubble' : 'burst');
+    });
+  });
+
   it('returns array of trap types', () => {
     expect(getTrapTypes().length).toBeGreaterThan(0);
   });
