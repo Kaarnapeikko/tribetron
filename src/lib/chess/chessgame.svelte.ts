@@ -12,12 +12,40 @@ export function getCssNameForPiece(piece: number): string {
   return piece < 0 ? name + '_enemy' : name;
 }
 
+export interface ChessMove {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  captured: boolean;
+}
+
+function countPieces(board: readonly (readonly number[])[]): number {
+  return board.flat().filter((slot) => slot !== 0).length;
+}
+
+/** Finds the move that turned `before` into `after`: the emptied square, the occupied square and whether a piece was lost. */
+export function detectMove(before: readonly (readonly number[])[], after: readonly (readonly number[])[]): ChessMove | undefined {
+  let from: ChessMove['from'] | undefined;
+  let to: ChessMove['to'] | undefined;
+  for (let y = 0; y < after.length; y++) {
+    for (let x = 0; x < after[y].length; x++) {
+      if (before[y][x] === after[y][x]) continue;
+      if (after[y][x] === 0) from ??= { x, y };
+      else to ??= { x, y };
+    }
+  }
+  if (!from || !to) return undefined;
+  return { from, to, captured: countPieces(after) < countPieces(before) };
+}
+
 /** Port of ChessController: the player plays one colour against the AI. */
 export class ChessGame {
   readonly chess: Chess;
   readonly ai: ChessAI;
   /** Changes with every move because the chess object is not reactive. */
   tick = $state(0);
+  /** Moves made since the player last acted (the player's move and the reply), for the move and capture animations. */
+  lastMoves = $state.raw<ChessMove[]>([]);
+  moveId = $state(0);
   gameOver = $state(false);
   win = $state(false);
   overText = $state('');
@@ -52,15 +80,31 @@ export class ChessGame {
       this.chess.setSelected(x, y);
       this.tick++;
     } else if (this.chess.isMovable(x, y)) {
+      const before = this.snapshot();
+      this.lastMoves = [];
       this.chess.movePiece(this.chess.selected, createPosition(x, y));
+      this.recordMove(before);
       this.checkState();
       if (!this.gameOver) this.aiTurn();
     }
   }
 
   aiTurn(): void {
+    const before = this.snapshot();
     this.ai.playTurn(this.chess);
+    this.recordMove(before);
     this.checkState();
+  }
+
+  private snapshot(): number[][] {
+    return this.chess.board.map((row) => [...row]);
+  }
+
+  private recordMove(before: number[][]): void {
+    const move = detectMove(before, this.chess.board);
+    if (!move) return;
+    this.lastMoves = [...this.lastMoves, move];
+    this.moveId++;
   }
 
   private checkState(): void {

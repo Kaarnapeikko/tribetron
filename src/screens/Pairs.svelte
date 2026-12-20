@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { scaledMotionDuration } from '../lib/actions';
   import { PairsGame } from '../lib/pairs.svelte';
   import { getRouter } from '../lib/router.svelte';
   import { getSession } from '../lib/session.svelte';
@@ -26,6 +27,11 @@
     else if (scenario?.type !== 'pairs') router.navigate('/game');
   });
 
+  function pulse(card: PairsGame['rows'][number][number]): string {
+    const result = game?.lastResult;
+    return result && result.cards.includes(card) ? `${result.kind}_pulse` : '';
+  }
+
   function skip(): void {
     router.navigate('/game');
   }
@@ -46,9 +52,17 @@
       {#each game.rows as row, rowIndex (rowIndex)}
         <div>
           {#each row as card, cardIndex (cardIndex)}
-            <button type="button" class="robot card {card.typeName}" aria-label={card.turned ? card.typeName : 'Hidden card'} onclick={() => game.click(card)}>
-              {#if !card.turned}<img src="img/card.png" class="turned-card animate__animated animate__flipInY" alt="" />{/if}
-            </button>
+            {#key pulse(card) ? game.lastResult?.id : 0}
+              <button
+                type="button"
+                class="robot card {card.typeName} {pulse(card)}"
+                style:--fx-ms="{scaledMotionDuration(400)}ms"
+                aria-label={card.turned ? card.typeName : 'Hidden card'}
+                onclick={() => game.click(card)}
+              >
+                {#if !card.turned}<img src="img/card.png" class="turned-card animate__animated animate__flipInY" alt="" />{/if}
+              </button>
+            {/key}
           {/each}
         </div>
       {/each}
@@ -65,7 +79,7 @@
         <button class="btn btn-tribetron" disabled={!game.victory} onclick={win}>Continue</button>
       </div>
       {#if game.over}
-        <p>{game.message}</p>
+        <p class={!game.victory ? 'defeat-shake' : ''} style:--fx-ms="{scaledMotionDuration(500)}ms">{game.message}</p>
       {/if}
     </div>
   </div>

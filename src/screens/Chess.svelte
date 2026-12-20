@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { scaledMotionDuration } from '../lib/actions';
   import { ChessGame, getCssNameForPiece } from '../lib/chess/chessgame.svelte';
   import { getRouter } from '../lib/router.svelte';
   import { getSession } from '../lib/session.svelte';
@@ -15,6 +16,13 @@
     if (!player) router.navigate('/');
     else if (!game) router.navigate('/game');
   });
+
+  function moveClass(x: number, y: number): string {
+    for (const move of game?.lastMoves ?? []) {
+      if (move.to.x === x && move.to.y === y) return move.captured ? 'chess_capture' : 'chess_move';
+    }
+    return '';
+  }
 
   function skip(): void {
     router.navigate('/game');
@@ -39,7 +47,9 @@
                   onclick={() => game.selectPiece(x, y)}
                   class={[game.isMovable(x, y) && 'floor-clickable', (x + y) % 2 !== 0 ? 'bg-white' : 'bg-black']}
                 >
-                  <div class="robot {getCssNameForPiece(slot)}"></div>
+                  {#key moveClass(x, y) ? game.moveId : 0}
+                    <div class="robot {getCssNameForPiece(slot)} {moveClass(x, y)}" style:--fx-ms="{scaledMotionDuration(350)}ms"></div>
+                  {/key}
                 </td>
               {/each}
             </tr>
@@ -67,7 +77,7 @@
           <button class="btn btn-tribetron" onclick={skip}>Skip</button>
           <button class="btn btn-tribetron" disabled={!game.win} onclick={continueGame}>Continue</button>
         </div>
-        {#if game.gameOver}<p>{game.overText}</p>{/if}
+        {#if game.gameOver}<p class={!game.win ? 'defeat-shake' : ''} style:--fx-ms="{scaledMotionDuration(500)}ms">{game.overText}</p>{/if}
       </div>
     </div>
   </div>

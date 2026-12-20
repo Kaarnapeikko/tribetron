@@ -4,6 +4,12 @@ import type { Campaign as CampaignInterface, Scenario } from './types';
 
 export type FetchFn = (url: string) => Promise<Pick<Response, 'ok' | 'status' | 'json'>>;
 
+export function campaignProgress(scenarios: readonly string[], current: string): number {
+  if (scenarios.length < 1) return 0;
+  const index = scenarios.indexOf(current);
+  return index < 0 ? 0 : index / scenarios.length;
+}
+
 export class Campaign implements CampaignInterface {
   scenarios: string[] = [];
   currentScenario = '';
@@ -21,6 +27,11 @@ export class Campaign implements CampaignInterface {
     const index = this.scenarios.indexOf(this.currentScenario);
     if (index + 1 >= this.scenarios.length) throw new Error('Campaign over');
     this.currentScenario = this.scenarios[index + 1];
+  }
+
+  /** Fraction (0 to 1) of the scenarios already passed, so the current scenario counts as not yet done. */
+  progress(): number {
+    return campaignProgress(this.scenarios, this.currentScenario);
   }
 
   isCompleted(): boolean {

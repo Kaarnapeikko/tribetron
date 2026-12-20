@@ -83,3 +83,25 @@ test('finding the last pair with the last click still wins', () => {
   expect(game.victory).toBe(true);
   expect(game.message).toContain('passed');
 });
+
+test('records a match and a mismatch with the cards involved', () => {
+  const game = new PairsGame(types, 3, 10, 20);
+  expect(game.lastResult).toBeUndefined();
+  const [a, b] = cardsOf(game, 'totter');
+  const other = cardsOf(game, 'hunter')[0];
+  game.click(a);
+  expect(game.lastResult).toBeUndefined();
+  game.click(other);
+  expect(game.lastResult?.kind).toBe('mismatch');
+  expect(game.lastResult?.cards).toEqual([a, other]);
+  const mismatchId = game.lastResult!.id;
+  game.click(b);
+  expect(game.lastResult?.id).toBe(mismatchId);
+  game.click(cardsOf(game, 'medic')[0]);
+  expect(game.lastResult!.id).toBeGreaterThan(mismatchId);
+  const matching = new PairsGame(types, 3, 10, 20);
+  const [m1, m2] = cardsOf(matching, 'medic');
+  matching.click(m1);
+  matching.click(m2);
+  expect(matching.lastResult).toMatchObject({ kind: 'match', cards: [m1, m2] });
+});

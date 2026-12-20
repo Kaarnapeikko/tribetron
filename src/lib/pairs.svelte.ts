@@ -16,7 +16,10 @@ export class PairsGame {
   victory = $state(false);
   over = $state(false);
   message = $state('');
+  /** The last pair of cards that was compared, so the screen can pulse them. `id` changes with every comparison. */
+  lastResult = $state.raw<{ id: number; kind: 'match' | 'mismatch'; cards: Card[] } | undefined>();
   private selected: Card[] = [];
+  private resultId = 0;
 
   constructor(
     typeNames: readonly string[],
@@ -41,9 +44,11 @@ export class PairsGame {
       this.selected.forEach((other) => (other.turned = false));
       this.selected = [card];
     } else if (this.selected.length === 1 && this.selected[0].typeName === card.typeName) {
+      this.lastResult = { id: ++this.resultId, kind: 'match', cards: [this.selected[0], card] };
       this.selected = [];
       this.pairsLeft--;
     } else {
+      if (this.selected.length === 1) this.lastResult = { id: ++this.resultId, kind: 'mismatch', cards: [this.selected[0], card] };
       this.selected.push(card);
     }
     if (this.pairsLeft < 1) {

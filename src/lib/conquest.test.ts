@@ -73,3 +73,26 @@ test('copy is independent of the original', () => {
   expect(c.getAmountOfPieces(true)).toBe(3);
   expect(copy.getAmountOfPieces(true)).toBe(4);
 });
+
+test('records the placed piece and the pieces it flips', () => {
+  const c = new Conquest(4, 4);
+  const enemy = c.getPiece(1, 1)!;
+  enemy.owned = true;
+  enemy.playerPiece = false;
+  const before = c.moveId;
+  c.movePiece(c.getPiece(0, 0)!, c.getPiece(0, 2)!);
+  expect(c.placedPieces).toEqual([c.getPiece(0, 2)]);
+  expect(c.capturedPieces).toEqual([]);
+  c.movePiece(c.getPiece(0, 1)!, c.getPiece(1, 2)!);
+  expect(c.capturedPieces).toEqual([enemy]);
+  expect(enemy.playerPiece).toBe(true);
+  expect(c.moveId).toBe(before + 2);
+});
+
+test('select clears the previous round and records the new moves', () => {
+  const c = new Conquest(4, 4);
+  c.select(c.getPiece(1, 0)!);
+  c.select(c.getPiece(1, 1)!, () => 0);
+  expect(c.placedPieces).toContain(c.getPiece(1, 1));
+  expect(c.placedPieces.length).toBe(2);
+});

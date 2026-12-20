@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte';
+  import { scaledMotionDuration } from '../lib/actions';
   import { actionPossible as abilityPossible, getAbilities, reduceCooldowns, reset as resetAbilities } from '../lib/abilities';
   import type { Ability } from '../lib/abilities';
   import type { Area } from '../lib/area.svelte';
@@ -183,7 +184,7 @@
         {/if}
         {#if over}
           <div class="row">
-            <h2>Game Over!</h2>
+            <h2 class={!victorious ? 'defeat-shake' : ''} style:--fx-ms="{scaledMotionDuration(500)}ms">Game Over!</h2>
             <p style="white-space: pre;">{winMessage()}</p>
             {#if victorious}
               <button onclick={continueGame} class="btn btn-tribetron">Continue Campaign</button>

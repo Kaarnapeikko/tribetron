@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { infoClick } from '../lib/actions';
+  import { infoClick, scaledMotionDuration } from '../lib/actions';
+  import { campaignProgress } from '../lib/campaign';
   import { getRouter } from '../lib/router.svelte';
   import { getSession } from '../lib/session.svelte';
 
@@ -33,6 +34,17 @@
 
   const scenario = $derived(session.scenario);
   const player = $derived(session.player);
+
+  const progress = $derived(session.campaign ? campaignProgress(session.campaign.scenarios, (void session.scenario, session.campaign.currentScenario)) : 0);
+  const stageCount = $derived(session.campaign?.scenarios.length ?? 0);
+  let shownProgress = $state(0);
+
+  // Start empty and fill on the next frame so the bar animates to the current stage (and on each advance).
+  $effect(() => {
+    const target = progress;
+    const handle = requestAnimationFrame(() => (shownProgress = target));
+    return () => cancelAnimationFrame(handle);
+  });
 
   function enemyBotClass(type: string): string {
     return type === 'unknown' ? type : type + '_enemy';
@@ -69,6 +81,18 @@
               use:infoClick={() => openBotInfo(bot.type.typeName)}
             ></span>
           {/each}
+        </div>
+      {/if}
+      {#if stageCount > 0}
+        <div
+          class="campaign-progress"
+          role="progressbar"
+          aria-label="Campaign progress"
+          aria-valuemin={0}
+          aria-valuemax={stageCount}
+          aria-valuenow={Math.round(progress * stageCount)}
+        >
+          <div class="campaign-progress-fill" style:width="{shownProgress * 100}%" style:transition-duration="{scaledMotionDuration(600)}ms"></div>
         </div>
       {/if}
       <div>

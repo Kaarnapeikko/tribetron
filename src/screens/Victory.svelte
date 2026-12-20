@@ -1,8 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { motionDuration, scaledMotionDuration } from '../lib/actions';
+  import { generateConfetti } from '../lib/confetti';
   import { getRouter } from '../lib/router.svelte';
 
   const router = getRouter();
+  const confetti = motionDuration(1) > 0 ? generateConfetti(40) : [];
   let canvas: HTMLCanvasElement;
 
   const botImages = [
@@ -27,6 +30,21 @@
 </script>
 
 <canvas class="victory-canvas" bind:this={canvas}></canvas>
+<div class="confetti" aria-hidden="true">
+  {#each confetti as piece, index (index)}
+    <span
+      class="confetti-piece"
+      style:left="{piece.left}%"
+      style:width="{piece.size}px"
+      style:height="{piece.size}px"
+      style:background={piece.color}
+      style:--drift="{piece.drift}px"
+      style:--spin="{piece.rotation}deg"
+      style:animation-delay="{scaledMotionDuration(piece.delayMs)}ms"
+      style:--fx-ms="{scaledMotionDuration(piece.durationMs)}ms"
+    ></span>
+  {/each}
+</div>
 <div class="victory-message animate__animated animate__bounceIn">
   <span>Victory!</span>
   <br />

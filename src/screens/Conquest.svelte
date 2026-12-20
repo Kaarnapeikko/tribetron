@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { scaledMotionDuration } from '../lib/actions';
   import { Conquest } from '../lib/conquest.svelte';
   import { getRouter } from '../lib/router.svelte';
   import { getSession } from '../lib/session.svelte';
@@ -32,6 +33,12 @@
     }
   }
 
+  function captureClass(piece: Parameters<Conquest['select']>[0]): string {
+    if (!conquest) return '';
+    if (conquest.capturedPieces.includes(piece)) return 'capture_flip';
+    return conquest.placedPieces.includes(piece) ? 'capture_place' : '';
+  }
+
   function skip(): void {
     router.navigate('/game');
   }
@@ -52,7 +59,9 @@
             <tr>
               {#each row as piece, x (x)}
                 <td class={['floor', conquest.isSelectable(piece, true) && 'floor-clickable']} onclick={() => select(piece)}>
-                  <div class="robot {piece.getClass()}"></div>
+                  {#key captureClass(piece) ? conquest.moveId : 0}
+                    <div class="robot {piece.getClass()} {captureClass(piece)}" style:--fx-ms="{scaledMotionDuration(400)}ms"></div>
+                  {/key}
                 </td>
               {/each}
             </tr>
@@ -70,7 +79,7 @@
         <button class="btn btn-tribetron" disabled={!win} onclick={continueGame}>Continue</button>
       </div>
       {#if over}
-        <p>{overText}</p>
+        <p class={!win ? 'defeat-shake' : ''} style:--fx-ms="{scaledMotionDuration(500)}ms">{overText}</p>
       {/if}
     </div>
   </div>

@@ -6,6 +6,7 @@ import { noGraphics } from '../lib/robots/graphics';
 import { createRobotRegistry } from '../lib/robots/registry';
 import { Router, memoryLocation, setRouter } from '../lib/router.svelte';
 import { Session, setSession } from '../lib/session.svelte';
+import { getGameSpeed } from '../lib/settings';
 import { getPlayer } from '../lib/player';
 import type { Scenario } from '../lib/types';
 
@@ -310,4 +311,25 @@ test('shop money display counts toward the new balance when motion is allowed', 
   await waitFor(() => expect(money.classList.contains('money-up')).toBe(true));
   await waitFor(() => expect(money.textContent).toContain(`Money: ${start + 40}`));
   await waitFor(() => expect(money.classList.contains('money-up')).toBe(false));
+});
+
+test('the hub shows campaign progress and the level up animates its heading', async () => {
+  const { session } = await startCampaign();
+  const bar = await screen.findByRole('progressbar', { name: 'Campaign progress' });
+  expect(bar.getAttribute('aria-valuemax')).toBe('2');
+  expect(bar.getAttribute('aria-valuenow')).toBe('0');
+  const fill = bar.firstElementChild as HTMLElement;
+  expect(fill.style.transitionDuration).toBe(`${600 * getGameSpeed()}ms`);
+  await waitFor(() => expect(fill.style.width).toBe('0%'));
+  session.campaign!.advanceCampaign();
+  session.scenario = { ...arena };
+  await waitFor(() => expect(fill.style.width).toBe('50%'));
+});
+
+test('the level up screen animates the heading', async () => {
+  setup('#/player');
+  await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  const heading = await screen.findByText('Level up!');
+  expect(heading.className).toContain('levelup-glow');
+  expect(heading.style.getPropertyValue('--fx-ms')).toBe(`${900 * getGameSpeed()}ms`);
 });

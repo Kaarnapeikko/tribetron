@@ -9,7 +9,7 @@ import { noGraphics } from '../lib/robots/graphics';
 import { createRobotRegistry } from '../lib/robots/registry';
 import { Router, memoryLocation, setRouter } from '../lib/router.svelte';
 import { Session, setSession } from '../lib/session.svelte';
-import { resetSpeed } from '../lib/settings';
+import { getGameSpeed, resetSpeed } from '../lib/settings';
 import type { Scenario } from '../lib/types';
 import Chess from './Chess.svelte';
 import Conquest_ from './Conquest.svelte';
@@ -269,4 +269,85 @@ test('venture: without a scenario the screen returns to the hub', async () => {
   render(Venture, {});
   await tick();
   expect(router.path).toBe('/game');
+});
+
+function stubReducedMotion(matches: boolean): void {
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches, media: q, addEventListener() {}, removeEventListener() {} }));
+}
+
+test('pairs: matched and mismatched cards get pulse classes with scaled durations', async () => {
+  vi.unstubAllGlobals();
+  prepare({ ...pairs, pairs: 3, maxClicks: 20 });
+  const { container } = render(Pairs, {});
+  const all = cards(container);
+  const first = all[0];
+  const other = all.find((card) => typeOf(card) !== typeOf(first))!;
+  await fireEvent.click(first);
+  await fireEvent.click(other);
+  expect(container.querySelectorAll('.mismatch_pulse')).toHaveLength(2);
+  expect((container.querySelector('.mismatch_pulse') as HTMLElement).style.getPropertyValue('--fx-ms')).toBe(`${400 * getGameSpeed()}ms`);
+  const fresh = cards(container);
+  const a = fresh.find((card) => typeOf(card) === typeOf(first) && card !== fresh[0])!;
+  await fireEvent.click(fresh.find((card) => card.classList.contains(typeOf(a)))!);
+  expect(container.querySelectorAll('.match_pulse, .mismatch_pulse').length).toBeGreaterThan(0);
+});
+
+test('pairs: running out of clicks shakes the defeat message', async () => {
+  prepare({ ...pairs, maxClicks: 2 });
+  const { container } = render(Pairs, {});
+  const all = cards(container);
+  await fireEvent.click(all[0]);
+  await fireEvent.click(all.find((card) => typeOf(card) !== typeOf(all[0]))!);
+  expect(container.querySelector('p.defeat-shake')).toBeTruthy();
+});
+
+test('conquest: a move marks the placed square and a defeat shakes', async () => {
+  prepare(conquest);
+  const { container } = render(Conquest_, {});
+  await fireEvent.click(cell(container, 1, 0));
+  await fireEvent.click(cell(container, 1, 1));
+  expect(container.querySelectorAll('.capture_place').length).toBeGreaterThan(0);
+  expect((container.querySelector('.capture_place') as HTMLElement).style.getPropertyValue('--fx-ms')).toBe(`${400 * getGameSpeed()}ms`);
+  expect(container.querySelector('p.defeat-shake')).toBeTruthy();
+});
+
+test('chess: the destination of a move gets a move class, a capture class when it takes a piece', async () => {
+  vi.spyOn(ChessAI.prototype, 'playTurn').mockImplementation((game) => {
+    game.movePiece(createPosition(3, 1), createPosition(3, 3));
+  });
+  prepare({ ...chess, aiOnBlack: true });
+  const { container } = render(Chess, {});
+  const square = (x: number, y: number) => container.querySelectorAll('table.chess tr')[y].querySelectorAll('td')[x];
+  const click = async (x: number, y: number) => fireEvent.click(square(x, y));
+  await click(4, 6);
+  await click(4, 4);
+  expect(square(4, 4).querySelector('.chess_move')).toBeTruthy();
+  expect(square(3, 3).querySelector('.chess_move')).toBeTruthy();
+  vi.mocked(ChessAI.prototype.playTurn).mockImplementation(() => {});
+  await click(4, 4);
+  await click(3, 3);
+  expect(square(3, 3).querySelector('.chess_capture')).toBeTruthy();
+});
+
+test('victory: renders confetti, none under reduced motion', () => {
+  stubReducedMotion(false);
+  setRouter(new Router(memoryLocation('')));
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const { container, unmount } = render(Victory);
+  expect(container.querySelectorAll('.confetti-piece')).toHaveLength(40);
+  unmount();
+  stubReducedMotion(true);
+  const reduced = render(Victory);
+  expect(reduced.container.querySelectorAll('.confetti-piece')).toHaveLength(0);
+  vi.unstubAllGlobals();
+});
+
+test('conquest: durations collapse to zero under reduced motion', async () => {
+  stubReducedMotion(true);
+  prepare(conquest);
+  const { container } = render(Conquest_, {});
+  await fireEvent.click(cell(container, 1, 0));
+  await fireEvent.click(cell(container, 1, 1));
+  expect((container.querySelector('.capture_place') as HTMLElement).style.getPropertyValue('--fx-ms')).toBe('0ms');
+  vi.unstubAllGlobals();
 });

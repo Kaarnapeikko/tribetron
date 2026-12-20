@@ -97,3 +97,20 @@ describe('campaign', () => {
     await expect(campaignService.fetchScenario('nope', '/', missing)).rejects.toThrow('404');
   });
 });
+
+describe('campaign progress', () => {
+  it('is the fraction of scenarios already passed', () => {
+    expect(campaignService.campaignProgress(['a', 'b', 'c', 'd'], 'a')).toBe(0);
+    expect(campaignService.campaignProgress(['a', 'b', 'c', 'd'], 'c')).toBe(0.5);
+    expect(campaignService.campaignProgress([], 'a')).toBe(0);
+    expect(campaignService.campaignProgress(['a'], 'missing')).toBe(0);
+  });
+
+  it('grows when the campaign advances', () => {
+    campaignService.reset();
+    const campaign = create();
+    expect(campaign.progress()).toBe(0);
+    campaign.advanceCampaign();
+    expect(campaign.progress()).toBeCloseTo(1 / 3);
+  });
+});

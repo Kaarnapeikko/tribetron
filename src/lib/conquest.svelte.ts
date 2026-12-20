@@ -41,6 +41,11 @@ export class ConquestPiece {
 export class Conquest {
   readonly gameTable: ConquestPiece[][];
   selected = $state.raw<ConquestPiece | undefined>();
+  /** Squares occupied by the latest moves and the squares they flipped, for the capture animation. */
+  placedPieces = $state.raw<ConquestPiece[]>([]);
+  capturedPieces = $state.raw<ConquestPiece[]>([]);
+  /** Changes with every move so the screen can restart the animation. */
+  moveId = $state(0);
 
   constructor(
     readonly width: number,
@@ -102,9 +107,15 @@ export class Conquest {
 
   movePiece(selected: ConquestPiece, target: ConquestPiece): void {
     target.turn(selected);
+    const captured: ConquestPiece[] = [];
     for (const piece of this.getPiecesNextToPiece(target)) {
-      if (piece.owned) piece.playerPiece = target.playerPiece;
+      if (piece === target || !piece.owned) continue;
+      if (piece.playerPiece !== target.playerPiece) captured.push(piece);
+      piece.playerPiece = target.playerPiece;
     }
+    this.placedPieces = [...this.placedPieces, target];
+    this.capturedPieces = [...this.capturedPieces, ...captured];
+    this.moveId++;
   }
 
   getAmountOfPieces(player: boolean): number {
@@ -159,6 +170,8 @@ export class Conquest {
       this.selected = piece;
       return false;
     }
+    this.placedPieces = [];
+    this.capturedPieces = [];
     this.movePiece(this.selected, piece);
     this.selected = undefined;
     this.playAITurn(random);
