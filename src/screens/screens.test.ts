@@ -6,6 +6,7 @@ import { noGraphics } from '../lib/robots/graphics';
 import { createRobotRegistry } from '../lib/robots/registry';
 import { Router, memoryLocation, setRouter } from '../lib/router.svelte';
 import { Session, setSession } from '../lib/session.svelte';
+import { getCampaign } from '../lib/campaign';
 import { getPlayer } from '../lib/player';
 import type { Scenario } from '../lib/types';
 
@@ -200,6 +201,27 @@ test('save then load game from main', async () => {
 test('load game is disabled without a save', () => {
   setup('#/');
   expect((screen.getByRole('button', { name: 'Load Game' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test('jump to scenario button sits between Load Game and Help', () => {
+  setup('#/');
+  const names = screen.getAllByRole('button').map((button) => button.textContent?.trim());
+  const jump = names.indexOf('Jump to scenario');
+  expect(names[jump - 1]).toBe('Load Game');
+  expect(names[jump + 1]).toBe('Help');
+});
+
+test('jump to scenario gives 5000 trib, levels and sets the scenario', async () => {
+  const { router, session } = setup('#/');
+  await fireEvent.click(screen.getByRole('button', { name: 'Jump to scenario' }));
+  expect(router.path).toBe('/jump');
+  await fireEvent.click(await screen.findByRole('button', { name: 'one' }));
+  await screen.findByText('Player: Tester');
+  expect(router.path).toBe('/game');
+  expect(session.money).toBe(5000);
+  expect(getPlayer()?.money).toBe(5000);
+  expect(getPlayer()?.level).toBe(2);
+  expect(getCampaign()?.currentScenario).toBe('one');
 });
 
 test('music toggle swaps the icon', async () => {
