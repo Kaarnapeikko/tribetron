@@ -1,5 +1,5 @@
 import { add } from '../battlelog.svelte';
-import type { AreaMap } from '../area.svelte';
+import { notifyHack, type AreaMap } from '../area.svelte';
 import type { Robot, RobotType, Team } from '../types';
 import { locate, moveToClosestReachableOpponent } from './robottype';
 
@@ -20,6 +20,7 @@ export class Hacker implements RobotType {
     if (!closestOpponent) return;
     if (area.calculateDistance(closestOpponent) < 2) {
       add('Hacker hacks enemy');
+      notifyHack(bot);
       const target = closestOpponent.robot;
       if (!target) return;
       target.team.removeBot(target);
