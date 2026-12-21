@@ -92,6 +92,29 @@ clips.explosion = (() => {
   });
 })();
 
+clips['explosion-big'] = (() => {
+  const noise = makeNoise();
+  let low = 0;
+  let phase = 0;
+  return synth(1.0, (t, p) => {
+    low += (noise() - low) * (0.03 + 0.3 * (1 - p));
+    phase += (2 * Math.PI * (70 - 40 * p)) / RATE;
+    return Math.min(1, low * 5 + 0.5 * Math.sin(phase)) * (1 - p) ** 1.5;
+  });
+})();
+
+clips.nuke = (() => {
+  const noise = makeNoise();
+  let low = 0;
+  let phase = 0;
+  return synth(1.2, (t, p) => {
+    low += (noise() - low) * (0.02 + 0.15 * (1 - p));
+    phase += (2 * Math.PI * (55 - 30 * p)) / RATE;
+    const blast = Math.min(1, p * 40) * (1 - p) ** 1.2;
+    return Math.min(1, low * 6 + 0.6 * Math.sin(phase) + 0.15 * noise() * (1 - p) ** 4) * blast;
+  });
+})();
+
 mkdirSync(outDir, { recursive: true });
 for (const [name, samples] of Object.entries(clips)) {
   const file = join(outDir, `${name}.wav`);

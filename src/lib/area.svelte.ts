@@ -28,12 +28,11 @@ export function setAttackListener(listener: ((robot: Robot) => void) | undefined
 type RobotListener = (robot: Robot) => void;
 
 /** Extra sound hook points. Set by the UI; fired through the notify helpers below. */
-const eventListeners: Record<'destroyed' | 'heal' | 'stun' | 'shield' | 'explosion', RobotListener | undefined> = {
+const eventListeners: Record<'destroyed' | 'heal' | 'stun' | 'shield', RobotListener | undefined> = {
   destroyed: undefined,
   heal: undefined,
   stun: undefined,
   shield: undefined,
-  explosion: undefined,
 };
 
 export function setDestroyedListener(listener: RobotListener | undefined): void {
@@ -48,8 +47,12 @@ export function setStunListener(listener: RobotListener | undefined): void {
 export function setShieldListener(listener: RobotListener | undefined): void {
   eventListeners.shield = listener;
 }
-export function setExplosionListener(listener: RobotListener | undefined): void {
-  eventListeners.explosion = listener;
+export type ExplosionKind = 'small' | 'big' | 'nuke';
+
+let explosionListener: ((kind: ExplosionKind) => void) | undefined;
+
+export function setExplosionListener(listener: ((kind: ExplosionKind) => void) | undefined): void {
+  explosionListener = listener;
 }
 
 export function notifyDestroyed(robot: Robot): void {
@@ -64,8 +67,8 @@ export function notifyStun(robot: Robot): void {
 export function notifyShield(robot: Robot): void {
   eventListeners.shield?.(robot);
 }
-export function notifyExplosion(robot: Robot): void {
-  eventListeners.explosion?.(robot);
+export function notifyExplosion(kind: ExplosionKind): void {
+  explosionListener?.(kind);
 }
 
 /** How a robot should enter the board on its next render: a teleport fade, or a spawned clone. */
@@ -176,6 +179,7 @@ export class Area {
   }
 
   setExplosion(big: boolean, nuke?: boolean): void {
+    notifyExplosion(nuke ? 'nuke' : big ? 'big' : 'small');
     this.explosion = true;
     this.bigExplosion = big;
     this.nuke = nuke;

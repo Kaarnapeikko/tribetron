@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createArea, createCoord, createMap, EXPLOSION_MS, explosionBaseMs, notifyDestroyed, notifyExplosion, notifyHeal, notifyShield, notifyStun, setDestroyedListener, setExplosionListener, setHealListener, setMoveListener, setShieldListener, setStunListener } from './area.svelte';
+import { createArea, createCoord, createMap, EXPLOSION_MS, explosionBaseMs, notifyDestroyed, notifyHeal, notifyShield, notifyStun, setDestroyedListener, setExplosionListener, setHealListener, setMoveListener, setShieldListener, setStunListener } from './area.svelte';
 import { createTrap, Mine } from './trap';
 import { fakeRobot } from './testdoubles';
 
@@ -106,14 +106,13 @@ describe('Testing Areas and Map', () => {
     }
   });
 
-  it('routes destroyed, heal, stun, shield and explosion to their listeners', () => {
+  it('routes destroyed, heal, stun and shield to their listeners', () => {
     const bot = fakeRobot();
     const pairs = [
       [setDestroyedListener, notifyDestroyed],
       [setHealListener, notifyHeal],
       [setStunListener, notifyStun],
       [setShieldListener, notifyShield],
-      [setExplosionListener, notifyExplosion],
     ] as const;
     for (const [set, notify] of pairs) {
       const listener = vi.fn();
@@ -123,6 +122,20 @@ describe('Testing Areas and Map', () => {
       set(undefined);
       notify(bot);
       expect(listener).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('notifies the explosion listener with small, big and nuke kinds', () => {
+    const area = createArea(1, 1, false, () => undefined);
+    const listener = vi.fn();
+    setExplosionListener(listener);
+    try {
+      area.setExplosion(false);
+      area.setExplosion(true);
+      area.setExplosion(false, true);
+      expect(listener.mock.calls).toEqual([['small'], ['big'], ['nuke']]);
+    } finally {
+      setExplosionListener(undefined);
     }
   });
 

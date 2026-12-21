@@ -63,7 +63,7 @@
     setHealListener((robot) => sound.play('heal', robot.type.healSound));
     setStunListener((robot) => sound.play('stun', robot.type.stunSound));
     setShieldListener((robot) => sound.play('shield', robot.type.shieldSound));
-    setExplosionListener((robot) => sound.play('explosion', robot.type.explosionSound));
+    setExplosionListener((kind) => sound.play(kind === 'nuke' ? 'nuke' : kind === 'big' ? 'explosionBig' : 'explosion'));
     return () => {
       setExplosionListener(undefined);
       setShieldListener(undefined);

@@ -1,5 +1,5 @@
 import { add } from '../battlelog.svelte';
-import { notifyAttack, type AreaMap, type Scheduler } from '../area.svelte';
+import { notifyAttack, notifyDestroyed, type AreaMap, type Scheduler } from '../area.svelte';
 import { getGameSpeed } from '../settings';
 import type { GraphicsUtil } from './graphics';
 import type { Robot as RobotInterface, RobotType, Team } from '../types';
@@ -109,6 +109,7 @@ export class Robot implements RobotInterface {
     if (this.currentHealth <= 0) {
       add(this.type.typeName + ' is destroyed');
       this.destroyed = true;
+      notifyDestroyed(this);
       if (this.type.destroyEffect) this.type.destroyEffect(this, map as AreaMap, this.team);
     }
     this.damaged = damage;

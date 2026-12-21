@@ -40,9 +40,11 @@ All effects go through `Sound.play(event, override?)` in `src/lib/sound.svelte.t
 | `heal` | `sfx/heal.wav` | `healSound` | `setHealListener` / `notifyHeal` |
 | `stun` | `sfx/stun.wav` | `stunSound` | `setStunListener` / `notifyStun` |
 | `shield` | `sfx/shield.wav` | `shieldSound` | `setShieldListener` / `notifyShield` |
-| `explosion` | `sfx/explosion.wav` | `explosionSound` | `setExplosionListener` / `notifyExplosion` |
+| `explosion` (small) | `sfx/explosion.wav` | none | `setExplosionListener` (kind `small`) |
+| `explosionBig` | `sfx/explosion-big.wav` | none | `setExplosionListener` (kind `big`) |
+| `nuke` | `sfx/nuke.wav` | none | `setExplosionListener` (kind `nuke`) |
 
-The listeners for the new events are wired in `App.svelte`. The `notify*` helpers are hook points only: no game code calls them yet, so these clips do not play until later changes fire them where the events happen.
+The listeners are wired in `App.svelte`. `destroyed` fires from `Robot.receiveDamage` when a bot's health reaches zero (once per bot). The explosion sounds fire from `Area.setExplosion`, which passes the kind (`small`, `big` or `nuke`) to the explosion listener. Explosions belong to an area, not a robot, so they have no per-robot override. The `heal`, `stun` and `shield` `notify*` helpers are hook points only: no game code calls them yet, so those clips do not play until later changes fire them.
 
 ### Volume
 
@@ -50,7 +52,7 @@ The sound controls have separate Music and Effects sliders (0 to 1, defaults 0.5
 
 ### Asset sourcing and license
 
-Clips live in `public/sfx/` and must be CC0 or generated. `destroyed`, `heal`, `stun`, `shield` and `explosion` are synthesized by `scripts/gen-sfx.mjs` (`node scripts/gen-sfx.mjs`, no dependencies, mono 8-bit 11025 Hz WAV, 4 to 9 kB each). They are original output of that script and are dedicated to the public domain under CC0 1.0. `move.wav` and `attack.wav` are the existing clips, unchanged.
+Clips live in `public/sfx/` and must be CC0 or generated. `destroyed`, `heal`, `stun`, `shield`, `explosion`, `explosion-big` and `nuke` are synthesized by `scripts/gen-sfx.mjs` (`node scripts/gen-sfx.mjs`, no dependencies, mono 8-bit 11025 Hz WAV, 4 to 14 kB each). They are original output of that script and are dedicated to the public domain under CC0 1.0. `move.wav` and `attack.wav` are the existing clips, unchanged.
 
 ## Deployment
 
