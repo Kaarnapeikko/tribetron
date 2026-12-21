@@ -124,3 +124,59 @@ test('music volume is applied on first toggle and live afterwards', () => {
   expect(audio.volume).toBe(0.9);
   expect(sound.musicVolume).toBe(0.9);
 });
+
+function setupTracks() {
+  const created: { src: string; audio: { currentTime: number; volume?: number; loop?: boolean; play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn> } }[] = [];
+  const sound = new Sound((src) => {
+    const audio = { currentTime: 0, play: vi.fn(), pause: vi.fn() };
+    created.push({ src, audio });
+    return audio;
+  });
+  return { created, sound };
+}
+
+test('menu track is the default source', () => {
+  const { created, sound } = setupTracks();
+  sound.toggle();
+  expect(created.map((c) => c.src)).toEqual(['Tribetron.mp3']);
+});
+
+test('setTrack to the same track does not restart the music', () => {
+  const { created, sound } = setupTracks();
+  sound.toggle();
+  created[0].audio.currentTime = 30;
+  sound.setTrack('menu');
+  expect(created).toHaveLength(1);
+  expect(created[0].audio.play).toHaveBeenCalledOnce();
+  expect(created[0].audio.currentTime).toBe(30);
+});
+
+test('setTrack swaps the track while playing and applies the volume', () => {
+  const { created, sound } = setupTracks();
+  sound.setMusicVolume(0.4);
+  sound.toggle();
+  sound.setTrack('battle');
+  expect(created[0].audio.pause).toHaveBeenCalled();
+  expect(created).toHaveLength(2);
+  expect(created[1].src).toBe('music/battle.wav');
+  expect(created[1].audio.play).toHaveBeenCalledOnce();
+  expect(created[1].audio.volume).toBe(0.4);
+  sound.setTrack('battle');
+  expect(created).toHaveLength(2);
+  expect(created[1].audio.play).toHaveBeenCalledOnce();
+});
+
+test('setTrack stays silent while the music is off and the new track plays on toggle', () => {
+  const { created, sound } = setupTracks();
+  sound.setTrack('victory');
+  expect(created).toHaveLength(0);
+  sound.toggle();
+  expect(created.map((c) => c.src)).toEqual(['music/victory.wav']);
+  sound.toggle();
+  sound.setTrack('defeat');
+  expect(created).toHaveLength(1);
+  expect(created[0].audio.play).toHaveBeenCalledOnce();
+  sound.toggle();
+  expect(created.map((c) => c.src)).toEqual(['music/victory.wav', 'music/defeat.wav']);
+  expect(created[1].audio.play).toHaveBeenCalledOnce();
+});

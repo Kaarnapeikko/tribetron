@@ -17,6 +17,7 @@
     setShieldListener,
     setStunListener,
   } from './lib/area.svelte';
+  import { battleState, trackForRoute } from './lib/music.svelte';
   import { Sound } from './lib/sound.svelte';
   import Battle from './screens/Battle.svelte';
   import BotInfo from './screens/BotInfo.svelte';
@@ -50,10 +51,14 @@
   setRouter(router);
   setSession(session);
   const sound = new Sound(
-    () => new Audio(import.meta.env.BASE_URL + 'Tribetron.mp3'),
+    (src) => new Audio(import.meta.env.BASE_URL + src),
     (src) => new Audio(import.meta.env.BASE_URL + src),
   );
   const title = 'Tribetron';
+
+  $effect(() => {
+    sound.setTrack(trackForRoute(router.path, battleState.outcome));
+  });
 
   onMount(() => {
     router.start();
