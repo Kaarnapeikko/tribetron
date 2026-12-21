@@ -314,6 +314,7 @@ test('shop money display counts toward the new balance when motion is allowed', 
 });
 
 test('the hub shows campaign progress and the level up animates its heading', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
   const { session } = await startCampaign();
   const bar = await screen.findByRole('progressbar', { name: 'Campaign progress' });
   expect(bar.getAttribute('aria-valuemax')).toBe('2');
@@ -327,6 +328,7 @@ test('the hub shows campaign progress and the level up animates its heading', as
 });
 
 test('the level up screen animates the heading', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
   setup('#/player');
   await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   const heading = await screen.findByText('Level up!');
