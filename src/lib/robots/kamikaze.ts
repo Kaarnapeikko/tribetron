@@ -10,6 +10,7 @@ export class Kamikaze implements RobotType {
   explosiveDamage = 30;
   intelligence = 'low';
   typeName = 'kamikaze';
+  attackSound = 'sfx/blast.wav';
   description = 'Kamikaze will ram against enemy and suicide in fiery explosion.';
   readonly #deps: RobotDeps;
 

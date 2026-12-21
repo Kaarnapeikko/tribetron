@@ -5,6 +5,7 @@ import type { Robot, RobotType } from '../types';
 export class Spike implements RobotType {
   levelRequirement = 2;
   typeName = 'spike';
+  readonly attackSound = 'sfx/stab.wav';
   price = 10;
   maxHealth = 23;
   intelligence = 'none';
@@ -16,6 +17,6 @@ export class Spike implements RobotType {
   }
 
   receiveDamageEffect(sourceBot: Robot, damage: number, map: AreaMap | undefined, melee?: boolean): void {
-    if (melee) sourceBot.receiveDamage('Spike', Math.floor(damage / 2), map);
+    if (melee) sourceBot.receiveDamage('Spike', Math.floor(damage / 2), map, undefined, false, this.attackSound);
   }
 }

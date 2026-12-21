@@ -38,7 +38,7 @@ class Attack implements Ability {
   image = imagePrefix + 'hit' + imagePostfix;
   activate(source: string, bot: Robot, map?: unknown): boolean {
     if (!bot.destroyed) {
-      bot.receiveDamage(source, calculateDamage(bot), map);
+      bot.receiveDamage(source, calculateDamage(bot), map, undefined, false, 'sfx/laser.wav');
       return true;
     }
     return false;

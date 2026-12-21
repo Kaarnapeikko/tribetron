@@ -85,9 +85,15 @@ export class Robot implements RobotInterface {
     return this.type.typeName + postfix + turnClass;
   }
 
-  receiveDamage(source: string, damage: number, map?: unknown, sourceBot?: RobotInterface, melee?: boolean): void {
+  receiveDamage(
+    source: string,
+    damage: number,
+    map?: unknown,
+    sourceBot?: RobotInterface,
+    melee?: boolean,
+    hitSound?: string,
+  ): void {
     if (this.destroyed) return;
-    if (sourceBot) notifyAttack(sourceBot);
     if (melee && sourceBot && map && this.graphics) {
       const attackerArea = (map as AreaMap).findAreaWhereBotIs(sourceBot);
       const targetArea = (map as AreaMap).findAreaWhereBotIs(this);
@@ -101,6 +107,9 @@ export class Robot implements RobotInterface {
       });
       return;
     }
+    // Shield-absorbed hits stay silent. Sourceless damage plays only when the caller names a clip.
+    if (sourceBot) notifyAttack(sourceBot);
+    else if (hitSound) notifyAttack(this, hitSound);
     this.currentHealth = Math.max(0, this.currentHealth - damage);
     add(this.type.typeName + ' receives ' + damage + ' damage from ' + source);
     if (sourceBot && this.type.receiveDamageEffect) {

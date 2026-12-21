@@ -10,6 +10,7 @@ export class Totter implements RobotType {
   meleeDamage = 8;
   intelligence = 'insane';
   typeName = 'totter';
+  readonly attackSound = 'sfx/smash.wav';
   description =
     'Totter tots around randomly until hitting obstacle, damaging itself and the target greatly in the process. Will explode when destroyed damaging surrounding bots.';
   readonly #deps: RobotDeps;
@@ -24,10 +25,10 @@ export class Totter implements RobotType {
     const areaToMove = areasNear[Math.floor(Math.random() * areasNear.length)];
     if (!areaToMove) return;
     if (areaToMove.robot) {
-      bot.receiveDamage('self', this.meleeDamage, map);
+      bot.receiveDamage('self', this.meleeDamage, map, undefined, false, this.attackSound);
       if (areaToMove.robot) areaToMove.robot.receiveDamage('Totter', this.meleeDamage, map, bot, true);
     } else if (areaToMove.isWall) {
-      bot.receiveDamage('Wall', this.meleeDamage, map);
+      bot.receiveDamage('Wall', this.meleeDamage, map, undefined, false, this.attackSound);
     } else {
       add('Totter randomly tots around');
       map.moveBot(area, areaToMove);

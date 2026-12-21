@@ -58,7 +58,7 @@
   onMount(() => {
     router.start();
     setMoveListener((robot) => sound.playMove(robot.type.moveSound));
-    setAttackListener((robot) => sound.playAttack(robot.type.attackSound));
+    setAttackListener((robot, clip) => sound.playAttack(clip ?? robot.type.attackSound));
     setDestroyedListener((robot) => sound.play('destroyed', robot.type.destroyedSound));
     setHealListener((robot) => sound.play('heal', robot.type.healSound));
     setStunListener((robot) => sound.play('stun', robot.type.stunSound));

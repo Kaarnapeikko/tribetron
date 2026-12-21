@@ -12,6 +12,7 @@ export class Bomb implements RobotType {
   turnsToExplode = 8;
   intelligence = 'low';
   typeName = 'bomb';
+  attackSound = 'sfx/blast.wav';
   description = 'Bomb will inflict great explosive damage upon its destruction.';
   readonly #deps: RobotDeps;
 

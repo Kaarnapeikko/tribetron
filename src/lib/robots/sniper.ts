@@ -11,6 +11,7 @@ export class Sniper implements RobotType {
   range = 7;
   intelligence = 'medium';
   typeName = 'sniper';
+  attackSound = 'sfx/shot.wav';
   description =
     'Sniper can pick opponent from afar but is unable to attack opponent in melee and thus attempts to retreat.';
   readonly #deps: RobotDeps;

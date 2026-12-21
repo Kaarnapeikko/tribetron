@@ -10,6 +10,7 @@ export class Hunter implements RobotType {
   meleeDamage = 5;
   intelligence = 'low';
   typeName = 'hunter';
+  attackSound = 'sfx/clang.wav';
   description = 'Hunter seeks closest opponent to rumble with.';
   readonly #deps: RobotDeps;
 

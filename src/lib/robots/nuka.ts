@@ -13,6 +13,7 @@ export class Nuka implements RobotType {
   intelligence = 'medium';
   cannotBeTeleported = true;
   typeName = 'nuka';
+  attackSound = 'sfx/blast.wav';
   description = 'Nuka will inflict devastating explosive damage upon its destruction on a large area.';
   readonly #deps: RobotDeps;
 

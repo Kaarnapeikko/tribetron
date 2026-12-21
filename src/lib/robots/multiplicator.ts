@@ -11,6 +11,7 @@ export class Multiplicator implements RobotType {
   intelligence = 'low';
   lifeSpan = 3;
   typeName = 'multiplicator';
+  attackSound = 'sfx/clang.wav';
   description =
     'Multiplicator will move itself towards closest opponent leaving a fresh clone on the previous spot. Due to short life span, Multiplicator will vanish after the battle.';
   readonly #deps: RobotDeps;

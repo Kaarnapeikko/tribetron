@@ -10,6 +10,7 @@ export class Emanator implements RobotType {
   radiationDamage = 9;
   intelligence = 'medium';
   typeName = 'emanator';
+  attackSound = 'sfx/radiation.wav';
   description = 'Emanator seeks out enemies and emits damage to all the robots surrounding itself.';
 
   radiateDamage(map: AreaMap, area: Area, bot: Robot): void {

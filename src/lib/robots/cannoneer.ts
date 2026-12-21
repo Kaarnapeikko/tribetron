@@ -10,6 +10,7 @@ export class Cannoneer implements RobotType {
   range = 8;
   intelligence = 'low';
   typeName = 'cannoneer';
+  attackSound = 'sfx/cannon.wav';
   description =
     'While unable to move, Cannoneer strikes opponents from afar damaging it and all the surrounding targets';
   readonly #deps: RobotDeps;

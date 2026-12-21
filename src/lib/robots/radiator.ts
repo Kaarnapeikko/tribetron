@@ -10,6 +10,7 @@ export class Radiator implements RobotType {
   radiationDamage = 4;
   intelligence = 'low';
   typeName = 'radiator';
+  attackSound = 'sfx/radiation.wav';
   description = 'Radiator seeks out enemies and inflicts damage to all the robots surrounding itself.';
 
   radiateDamage(map: AreaMap, area: Area, bot: Robot): void {

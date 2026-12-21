@@ -11,6 +11,7 @@ export class Lazor implements RobotType {
   range = 9000;
   intelligence = 'low';
   typeName = 'lazor';
+  attackSound = 'sfx/laser.wav';
   description = 'Lazor attacks every bot in the same line with lazer.';
   readonly #deps: RobotDeps;
 

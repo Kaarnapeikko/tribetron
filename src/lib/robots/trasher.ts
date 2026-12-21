@@ -10,6 +10,7 @@ export class Trasher implements RobotType {
   meleeDamage = 8;
   intelligence = 'low';
   typeName = 'trasher';
+  attackSound = 'sfx/smash.wav';
   description = 'Trasher is a tough bot which cleans up enemy wrecks or makes more of them.';
 
   takeTurn(bot: Robot, map: AreaMap, team: Team): void {

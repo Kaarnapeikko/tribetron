@@ -40,14 +40,31 @@ describe('traps', () => {
     const trap = createTrap(getTrapTypes()[0]);
     trap.triggerTrap(area, robot);
     expect(trap.trapType.name).toEqual('Mine');
-    expect(robot.receiveDamage).toHaveBeenCalledWith('Mine', trap.trapType.damage, undefined);
+    expect(robot.receiveDamage).toHaveBeenCalledWith(
+      'Mine',
+      trap.trapType.damage,
+      undefined,
+      undefined,
+      false,
+      'sfx/blast.wav',
+    );
     expect(area.setTrap).toHaveBeenCalledWith();
   });
 
   it('passes the map to receiveDamage', () => {
     const map = {};
     createTrap(getTrapTypes()[0]).triggerTrap(area, robot, map);
-    expect(robot.receiveDamage).toHaveBeenCalledWith('Mine', 5, map);
+    expect(robot.receiveDamage).toHaveBeenCalledWith('Mine', 5, map, undefined, false, 'sfx/blast.wav');
+  });
+
+  it('damaging traps carry a hit sound that exists in public/', () => {
+    getTrapTypes().forEach((Type) => {
+      const type = new Type();
+      if (type.damage) {
+        expect(type.hitSound).toBeDefined();
+        expect(Object.keys(import.meta.glob('/public/sfx/*.wav'))).toContain('/public/' + type.hitSound);
+      }
+    });
   });
 
   it('stun mine stuns robot and disappears', () => {
@@ -64,6 +81,6 @@ describe('traps', () => {
     trap.triggerTrap(area, robot);
     expect(trap.trapType.name).toEqual('Plasma pool');
     expect(area.setTrap).not.toHaveBeenCalled();
-    expect(robot.receiveDamage).toHaveBeenCalledWith('Plasma pool', 2, undefined);
+    expect(robot.receiveDamage).toHaveBeenCalledWith('Plasma pool', 2, undefined, undefined, false, 'sfx/radiation.wav');
   });
 });
