@@ -78,3 +78,13 @@ export function feedbackTimings(): { floatMs: number; barMs: number; trailDelayM
 export function scaledMotionDuration(ms: number): number {
   return motionDuration(ms * getGameSpeed());
 }
+
+/** Out transition styles for a spent trap: the trap swells and fades like a burst (`t` runs 1 to 0, `u` is `1 - t`). */
+export function burstStyle(t: number, u: number): string {
+  return `opacity: ${t}; transform: scale(${1 + 1.5 * u}); filter: brightness(${1 + 2 * t});`;
+}
+
+/** Out transition styles for picked up loot: it rises, grows and fades like a sparkle. */
+export function sparkleStyle(t: number, u: number): string {
+  return `opacity: ${t}; transform: scale(${1 + 0.6 * u}); translate: 0 ${-20 * u}px; filter: brightness(${1 + 2 * u});`;
+}

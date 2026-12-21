@@ -7,6 +7,8 @@ export interface TrapType {
   damage?: number;
   permanent?: boolean;
   stunTime?: number;
+  /** Visual played by the board: a one-off burst when the trap is spent, or a looping bubbling for permanent traps. */
+  effect: 'burst' | 'bubble';
   specialEffect?(robot: Robot): void;
 }
 
@@ -15,6 +17,7 @@ export class Mine implements TrapType {
   cssName = 'mine';
   damage = 5;
   jsonName = 'mine';
+  effect = 'burst' as const;
 }
 
 export class StunMine implements TrapType {
@@ -22,6 +25,7 @@ export class StunMine implements TrapType {
   cssName = 'stun-mine';
   stunTime = 3;
   jsonName = 'stunmine';
+  effect = 'burst' as const;
   specialEffect(robot: Robot): void {
     robot.stun(this.stunTime);
   }
@@ -33,6 +37,7 @@ export class PlasmaPool implements TrapType {
   damage = 2;
   permanent = true;
   jsonName = 'plasma';
+  effect = 'bubble' as const;
 }
 
 export type TrapTypeConstructor = new () => TrapType;

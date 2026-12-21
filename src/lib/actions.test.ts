@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { feedbackTimings, infoClick, LONG_PRESS_MS, motionDuration, scaledMotionDuration } from './actions';
+import { burstStyle, feedbackTimings, infoClick, LONG_PRESS_MS, motionDuration, scaledMotionDuration, sparkleStyle } from './actions';
 import { getGameSpeed } from './settings';
 
 test('infoClick prevents the context menu and calls the handler', () => {
@@ -72,4 +72,16 @@ test('scaledMotionDuration scales with game speed and is zero with reduced motio
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   expect(scaledMotionDuration(100)).toBe(0);
   vi.unstubAllGlobals();
+});
+
+test('burstStyle grows and fades the trap as the transition runs out', () => {
+  expect(burstStyle(1, 0)).toContain('scale(1)');
+  expect(burstStyle(0, 1)).toContain('opacity: 0');
+  expect(burstStyle(0, 1)).toContain('scale(2.5)');
+});
+
+test('sparkleStyle lifts and fades the loot as the transition runs out', () => {
+  expect(sparkleStyle(1, 0)).toContain('translate: 0 0px');
+  expect(sparkleStyle(0, 1)).toContain('opacity: 0');
+  expect(sparkleStyle(0, 1)).toContain('translate: 0 -20px');
 });
