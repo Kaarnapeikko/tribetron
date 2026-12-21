@@ -64,6 +64,14 @@ function isDefined<T>(value: T | null | undefined): value is T {
   return value !== null && value !== undefined;
 }
 
+/** Base display time in milliseconds of an explosion effect, before game speed scaling. */
+export const EXPLOSION_MS = { small: 350, big: 500, nuke: 900 } as const;
+
+/** Unscaled display time for an explosion kind; a nuke outlasts big explosions, which outlast small ones. */
+export function explosionBaseMs(big: boolean, nuke?: boolean): number {
+  return nuke ? EXPLOSION_MS.nuke : big ? EXPLOSION_MS.big : EXPLOSION_MS.small;
+}
+
 export class Area {
   robot = $state.raw<Robot | null>(null);
   trap = $state.raw<Trap | null>(null);
@@ -131,7 +139,7 @@ export class Area {
     this.scheduler(() => {
       this.explosion = false;
       this.nuke = false;
-    }, 100 * getGameSpeed());
+    }, explosionBaseMs(big, nuke) * getGameSpeed());
   }
 
   isEmpty(): boolean {
