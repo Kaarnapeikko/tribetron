@@ -9,4 +9,4 @@ if (!target) {
   throw new Error('Missing #app element');
 }
 
-export default mount(App, { target });
+export default mount(App, { target, intro: true });
