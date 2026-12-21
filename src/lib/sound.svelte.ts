@@ -1,5 +1,8 @@
+import { getEffectsVolume, getMusicVolume, setEffectsVolume, setMusicVolume } from './settings';
+
 export interface AudioLike {
   currentTime: number;
+  volume?: number;
   play(): unknown;
   pause(): void;
 }
@@ -10,10 +13,25 @@ export const SOUND_OFF_IMG = 'img/soundOff.png';
 export const DEFAULT_MOVE_SOUND = 'sfx/move.wav';
 export const DEFAULT_ATTACK_SOUND = 'sfx/attack.wav';
 
+export type SoundEvent = 'move' | 'attack' | 'destroyed' | 'heal' | 'stun' | 'shield' | 'explosion';
+
+/** Default clip per event, relative to public/. A robot type can override each one. */
+export const DEFAULT_SOUNDS: Record<SoundEvent, string> = {
+  move: DEFAULT_MOVE_SOUND,
+  attack: DEFAULT_ATTACK_SOUND,
+  destroyed: 'sfx/destroyed.wav',
+  heal: 'sfx/heal.wav',
+  stun: 'sfx/stun.wav',
+  shield: 'sfx/shield.wav',
+  explosion: 'sfx/explosion.wav',
+};
+
 /** Port of SoundController. The audio element is created on the first toggle. */
 export class Sound {
   playing = $state(false);
   effectsOn = $state(false);
+  musicVolume = $state(getMusicVolume());
+  effectsVolume = $state(getEffectsVolume());
   private audio?: AudioLike;
 
   constructor(
@@ -25,20 +43,36 @@ export class Sound {
     this.effectsOn = !this.effectsOn;
   }
 
-  /** Plays a movement sound on a fresh audio element so overlapping plays work. No-op while effects are off. */
-  playMove(src: string = DEFAULT_MOVE_SOUND): void {
-    this.playEffect(src);
+  setMusicVolume(value: number): void {
+    setMusicVolume(value);
+    this.musicVolume = getMusicVolume();
+    if (this.audio) this.audio.volume = this.musicVolume;
   }
 
-  /** Plays an attack sound when a robot is attacked. No-op while effects are off. */
-  playAttack(src: string = DEFAULT_ATTACK_SOUND): void {
-    this.playEffect(src);
+  setEffectsVolume(value: number): void {
+    setEffectsVolume(value);
+    this.effectsVolume = getEffectsVolume();
+  }
+
+  /** Plays the named event on a fresh audio element so overlapping plays work. `override` replaces the default clip. No-op while effects are off. */
+  play(event: SoundEvent, override?: string): void {
+    this.playEffect(override ?? DEFAULT_SOUNDS[event]);
+  }
+
+  playMove(src?: string): void {
+    this.play('move', src);
+  }
+
+  playAttack(src?: string): void {
+    this.play('attack', src);
   }
 
   private playEffect(src: string): void {
     if (!this.effectsOn) return;
     try {
-      Promise.resolve(this.createEffect(src).play()).catch(() => undefined);
+      const effect = this.createEffect(src);
+      effect.volume = this.effectsVolume;
+      Promise.resolve(effect.play()).catch(() => undefined);
     } catch {
       // Playback can be blocked or unsupported; sound effects are optional.
     }
@@ -51,6 +85,7 @@ export class Sound {
 
   toggle(): void {
     this.audio ??= this.createAudio();
+    this.audio.volume = this.musicVolume;
     this.playing = !this.playing;
     if (this.playing) {
       void this.audio.play();

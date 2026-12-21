@@ -25,6 +25,16 @@ export interface RobotType {
   moveSound?: string;
   /** Attack sound file, relative to public/. Played when this robot attacks. Defaults to DEFAULT_ATTACK_SOUND. */
   attackSound?: string;
+  /** Sound played when this robot is destroyed, relative to public/. Defaults to the 'destroyed' clip. */
+  destroyedSound?: string;
+  /** Sound played when this robot is healed. Defaults to the 'heal' clip. */
+  healSound?: string;
+  /** Sound played when this robot is stunned. Defaults to the 'stun' clip. */
+  stunSound?: string;
+  /** Sound played when this robot is shielded. Defaults to the 'shield' clip. */
+  shieldSound?: string;
+  /** Sound played when this robot explodes. Defaults to the 'explosion' clip. */
+  explosionSound?: string;
   unplaceable?: boolean;
   destroyEffect?(bot: Robot, map: AreaMap, team: Team): void;
   receiveDamageEffect?(sourceBot: Robot, damage: number, map: AreaMap | undefined, melee?: boolean): void;
