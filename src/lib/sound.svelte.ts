@@ -1,8 +1,10 @@
+import { TRACK_SOURCES, type MusicTrack } from './music.svelte';
 import { getEffectsVolume, getMusicVolume, setEffectsVolume, setMusicVolume } from './settings';
 
 export interface AudioLike {
   currentTime: number;
   volume?: number;
+  loop?: boolean;
   play(): unknown;
   pause(): void;
 }
@@ -33,9 +35,10 @@ export class Sound {
   musicVolume = $state(getMusicVolume());
   effectsVolume = $state(getEffectsVolume());
   private audio?: AudioLike;
+  private track: MusicTrack = 'menu';
 
   constructor(
-    private createAudio: () => AudioLike,
+    private createAudio: (src: string) => AudioLike,
     private createEffect: (src: string) => AudioLike = () => ({ currentTime: 0, play() {}, pause() {} }),
   ) {}
 
@@ -83,13 +86,34 @@ export class Sound {
     return this.playing ? SOUND_OFF_IMG : SOUND_ON_IMG;
   }
 
-  toggle(): void {
-    this.audio ??= this.createAudio();
+  /** Switches the music track. Does nothing when the track is unchanged, so the music keeps playing without a restart. */
+  setTrack(track: MusicTrack): void {
+    if (track === this.track) return;
+    this.track = track;
+    if (!this.audio) return;
+    this.audio.pause();
+    this.audio.currentTime = 0;
+    this.audio = undefined;
+    if (this.playing) this.startAudio();
+  }
+
+  private startAudio(): void {
+    this.audio = this.createAudio(TRACK_SOURCES[this.track]);
     this.audio.volume = this.musicVolume;
+    this.audio.loop = this.track !== 'menu';
+    void this.audio.play();
+  }
+
+  toggle(): void {
     this.playing = !this.playing;
     if (this.playing) {
-      void this.audio.play();
-    } else {
+      if (this.audio) {
+        this.audio.volume = this.musicVolume;
+        void this.audio.play();
+      } else {
+        this.startAudio();
+      }
+    } else if (this.audio) {
       this.audio.pause();
       this.audio.currentTime = 0;
     }

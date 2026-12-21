@@ -8,6 +8,7 @@
   import type { BattleSetup } from '../lib/battle.svelte';
   import type { Player } from '../lib/player';
   import type { Robot } from '../lib/robots/robot.svelte';
+  import { battleState } from '../lib/music.svelte';
   import { getRouter } from '../lib/router.svelte';
   import { getSession } from '../lib/session.svelte';
   import type { Session } from '../lib/session.svelte';
@@ -59,7 +60,14 @@
     else if (!scenario) router.navigate('/game');
   });
 
-  onDestroy(() => autoPlay?.dispose());
+  $effect(() => {
+    battleState.outcome = over ? (victorious ? 'victory' : 'defeat') : undefined;
+  });
+
+  onDestroy(() => {
+    autoPlay?.dispose();
+    battleState.outcome = undefined;
+  });
 
   /** Lets the bots take their turns until the round ends. Replaces the legacy $interval loop. */
   function play(round = battle?.gameState.round ?? 0): void {
