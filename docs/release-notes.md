@@ -3,7 +3,7 @@
 ## Bundle size
 
 Measured with `npm run build` (Vite 8, `base: './'`) after the legacy code and font-awesome were removed and the a11y and mobile changes were added.
-Sizes were re-measured with the loot and shop sound change.
+Sizes were refreshed to the current build with the loot and shop sound change. The change itself adds about 0.5 kB of JS (332.98 kB on master) and no CSS; the rest of the difference predates it.
 
 | Asset | Size | Gzip |
 | --- | --- | --- |
