@@ -223,7 +223,8 @@ test('appearance animations are skipped with reduced motion', async () => {
   await tick();
   expect(container.querySelector<HTMLElement>('.robot')?.style.transition).toBe('');
   vi.unstubAllGlobals();
-  
+});
+
 test('explosions and nukes get timed animation durations and a nuke shakes the board', async () => {
   const { map } = setup();
   const { container } = render(BattleBoard, { map });
