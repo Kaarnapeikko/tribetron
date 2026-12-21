@@ -2,11 +2,23 @@ import { expect, test } from 'vitest';
 import { BATTLE_ROUTES, HUB_ROUTES, MINIGAME_ROUTES } from './router.svelte';
 import { TRACK_SOURCES, trackForRoute } from './music.svelte';
 
-test.each(HUB_ROUTES)('hub route %s plays the menu track', (path) => {
+test.each(HUB_ROUTES.filter((p) => p !== '/shop'))('hub route %s plays the menu track', (path) => {
   expect(trackForRoute(path)).toBe('menu');
 });
 
-test.each(BATTLE_ROUTES)('battle route %s plays the battle track until the battle is over', (path) => {
+test('shop route plays its own shop track', () => {
+  expect(trackForRoute('/shop')).toBe('shop');
+  expect(TRACK_SOURCES.shop).toBe('music/shop.wav');
+});
+
+test('rumble plays the original main track, whatever the battle outcome', () => {
+  expect(trackForRoute('/rumble')).toBe('menu');
+  expect(trackForRoute('/rumble', 'victory')).toBe('menu');
+  expect(trackForRoute('/rumble', 'defeat')).toBe('menu');
+  expect(TRACK_SOURCES.menu).toBe('Tribetron.mp3');
+});
+
+test.each(BATTLE_ROUTES.filter((p) => p !== '/rumble'))('battle route %s plays the battle track until the battle is over', (path) => {
   expect(trackForRoute(path)).toBe('battle');
   expect(trackForRoute(path, 'victory')).toBe('victory');
   expect(trackForRoute(path, 'defeat')).toBe('defeat');

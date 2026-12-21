@@ -1,4 +1,4 @@
-// Generates the music loops in public/music/ (mono, 8-bit, 11025 Hz WAV): battle, pairs, conquest, chess, venture, victory and defeat.
+// Generates the music loops in public/music/ (mono, 8-bit, 11025 Hz WAV): battle, shop, pairs, conquest, chess, venture, victory and defeat.
 // No dependencies and fully deterministic. The output is original synthesized music, released under CC0.
 // The menu track is the existing public/Tribetron.mp3 and is not touched here.
 // Usage: node scripts/gen-music.mjs
@@ -86,6 +86,24 @@ tracks.battle = (() => {
     }
   });
   return render(150, 16, notes);
+})();
+
+// Shop: cheerful 4 bar F major shuffle at 140 bpm (about 6.9 s), used by /shop. Loops.
+tracks.shop = (() => {
+  const notes = [];
+  const roots = [41, 46, 48, 41]; // F Bb C F
+  const melody = [0, 4, 7, 9, 12, 9, 7, 4];
+  roots.forEach((root, bar) => {
+    for (let beat = 0; beat < 4; beat++) {
+      notes.push([bar * 4 + beat, 0.5, beat % 2 ? root + 7 : root, 'bass', 0.45]);
+      notes.push([bar * 4 + beat + 0.5, 0.15, 0, 'hat', 0.08]);
+    }
+    for (let step = 0; step < 8; step++) {
+      if (step % 4 === 3) continue;
+      notes.push([bar * 4 + step / 2, 0.5, root + 24 + melody[(step + bar * 2) % 8], 'lead', 0.14]);
+    }
+  });
+  return render(140, 16, notes);
 })();
 
 // Pairs: light 4 bar C major bounce at 120 bpm (8 s), used by /pairs. Loops.
