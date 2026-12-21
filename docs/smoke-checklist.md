@@ -21,7 +21,7 @@ Tester: ________  Date: ________  Commit: ________  Browser: ________
 
 ## 1. Main menu (`/`)
 
-1. Load the app root. Four buttons show: New Campaign, New Rumble, Load Game, Help.
+1. Load the app root. Five buttons show: New Campaign, New Rumble, Load Game, Jump to scenario, Help. Jump to scenario is a testing cheat: it lists the campaign scenarios and starts a campaign at the chosen one with 5000 trib and the matching level.
 2. Load Game is disabled when `localStorage` has no `tribetronSave.player`.
 3. Click Help, read it, close it with Ok. Open it again and close it with Escape. Focus returns to the button that opened it.
 4. Click the battle image (tutorial video, needs internet).

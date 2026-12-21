@@ -8,7 +8,7 @@ export interface LocationAdapter {
   listen(callback: () => void): () => void;
 }
 
-export const HUB_ROUTES = ['/', '/game', '/shop', '/player', '/levelup', '/sellorrepair', '/botinfo', '/help'] as const;
+export const HUB_ROUTES = ['/', '/game', '/shop', '/player', '/levelup', '/sellorrepair', '/botinfo', '/help', '/jump'] as const;
 export const BATTLE_ROUTES = ['/rumble', '/battle', '/custombattle'] as const;
 export const MINIGAME_ROUTES = ['/pairs', '/venture', '/conquest', '/victory', '/chess'] as const;
 

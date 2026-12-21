@@ -17,6 +17,7 @@
   import CustomBattle from './screens/CustomBattle.svelte';
   import Game from './screens/Game.svelte';
   import Help from './screens/Help.svelte';
+  import Jump from './screens/Jump.svelte';
   import LevelUp from './screens/LevelUp.svelte';
   import Main from './screens/Main.svelte';
   import Pairs from './screens/Pairs.svelte';
@@ -81,6 +82,8 @@
           <BotInfo />
         {:else if router.path === '/help'}
           <Help />
+        {:else if router.path === '/jump'}
+          <Jump />
         {:else if router.path === '/battle'}
           <Battle />
         {:else if router.path === '/custombattle'}

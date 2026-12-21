@@ -111,6 +111,34 @@ export class Session {
     this.syncPlayer();
   }
 
+  /**
+   * Testing cheat (issue #60), may be removed or hidden later. Starts a fresh campaign at the given scenario
+   * with 5000 trib and the level a normal playthrough would have reached by then.
+   */
+  async jumpToScenario(name: string): Promise<void> {
+    const data = await (this.deps.loadCampaignData ?? fetchCampaign)();
+    const index = data.scenarios.indexOf(name);
+    if (index < 0) throw new Error(`Unknown scenario: ${name}`);
+    const load = this.deps.loadScenario ?? fetchScenario;
+    const passed = await Promise.all(data.scenarios.slice(0, index + 1).map((scenario) => load(scenario)));
+    this.startCampaign('Tester', 'Testers');
+    const campaign = createCampaign(data);
+    campaign.currentScenario = name;
+    campaign.loaded = true;
+    this.campaign = campaign;
+    const player = getPlayer();
+    if (!player) return;
+    for (const scenario of passed) {
+      if ('levelup' in scenario && scenario.levelup) this.applyLevelUp(player);
+    }
+    this.setMoney(5000);
+  }
+
+  /** Names of all campaign scenarios, for the jump to scenario cheat. */
+  async listScenarios(): Promise<string[]> {
+    return (await (this.deps.loadCampaignData ?? fetchCampaign)()).scenarios;
+  }
+
   hasNoSave(): boolean {
     return isThereNoSave();
   }

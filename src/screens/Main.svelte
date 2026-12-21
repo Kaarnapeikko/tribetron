@@ -24,6 +24,7 @@
     <button class="btn btn-tribetron" onclick={() => router.navigate('/player')}>New Campaign</button>
     <button class="btn btn-tribetron" onclick={() => router.navigate('/rumble')}>New Rumble</button>
     <button class="btn btn-tribetron" onclick={loadGame} disabled={session.hasNoSave()}>Load Game</button>
+    <button class="btn btn-tribetron" onclick={() => router.navigate('/jump')}>Jump to scenario</button>
     <button class="btn btn-tribetron" onclick={() => router.navigate('/help')}>Help</button>
   </div>
 </div>
