@@ -27,13 +27,32 @@ export function setAttackListener(listener: ((robot: Robot) => void) | undefined
 
 type RobotListener = (robot: Robot) => void;
 
+type SoundHook =
+  | 'destroyed'
+  | 'heal'
+  | 'stun'
+  | 'shield'
+  | 'explosion'
+  | 'shieldBlock'
+  | 'hack'
+  | 'teleport'
+  | 'trap'
+  | 'spawn'
+  | 'mine';
+
 /** Extra sound hook points. Set by the UI; fired through the notify helpers below. */
-const eventListeners: Record<'destroyed' | 'heal' | 'stun' | 'shield' | 'explosion', RobotListener | undefined> = {
+const eventListeners: Record<SoundHook, RobotListener | undefined> = {
   destroyed: undefined,
   heal: undefined,
   stun: undefined,
   shield: undefined,
   explosion: undefined,
+  shieldBlock: undefined,
+  hack: undefined,
+  teleport: undefined,
+  trap: undefined,
+  spawn: undefined,
+  mine: undefined,
 };
 
 export function setDestroyedListener(listener: RobotListener | undefined): void {
@@ -51,6 +70,24 @@ export function setShieldListener(listener: RobotListener | undefined): void {
 export function setExplosionListener(listener: RobotListener | undefined): void {
   eventListeners.explosion = listener;
 }
+export function setShieldBlockListener(listener: RobotListener | undefined): void {
+  eventListeners.shieldBlock = listener;
+}
+export function setHackListener(listener: RobotListener | undefined): void {
+  eventListeners.hack = listener;
+}
+export function setTeleportListener(listener: RobotListener | undefined): void {
+  eventListeners.teleport = listener;
+}
+export function setTrapListener(listener: RobotListener | undefined): void {
+  eventListeners.trap = listener;
+}
+export function setSpawnListener(listener: RobotListener | undefined): void {
+  eventListeners.spawn = listener;
+}
+export function setMineListener(listener: RobotListener | undefined): void {
+  eventListeners.mine = listener;
+}
 
 export function notifyDestroyed(robot: Robot): void {
   eventListeners.destroyed?.(robot);
@@ -66,6 +103,24 @@ export function notifyShield(robot: Robot): void {
 }
 export function notifyExplosion(robot: Robot): void {
   eventListeners.explosion?.(robot);
+}
+export function notifyShieldBlock(robot: Robot): void {
+  eventListeners.shieldBlock?.(robot);
+}
+export function notifyHack(robot: Robot): void {
+  eventListeners.hack?.(robot);
+}
+export function notifyTeleport(robot: Robot): void {
+  eventListeners.teleport?.(robot);
+}
+export function notifyTrap(robot: Robot): void {
+  eventListeners.trap?.(robot);
+}
+export function notifySpawn(robot: Robot): void {
+  eventListeners.spawn?.(robot);
+}
+export function notifyMine(robot: Robot): void {
+  eventListeners.mine?.(robot);
 }
 
 /** How a robot should enter the board on its next render: a teleport fade, or a spawned clone. */

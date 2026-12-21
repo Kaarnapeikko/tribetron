@@ -12,10 +12,16 @@
     setAttackListener,
     setDestroyedListener,
     setExplosionListener,
+    setHackListener,
     setHealListener,
+    setMineListener,
     setMoveListener,
+    setShieldBlockListener,
     setShieldListener,
+    setSpawnListener,
     setStunListener,
+    setTeleportListener,
+    setTrapListener,
   } from './lib/area.svelte';
   import { Sound } from './lib/sound.svelte';
   import Battle from './screens/Battle.svelte';
@@ -64,7 +70,19 @@
     setStunListener((robot) => sound.play('stun', robot.type.stunSound));
     setShieldListener((robot) => sound.play('shield', robot.type.shieldSound));
     setExplosionListener((robot) => sound.play('explosion', robot.type.explosionSound));
+    setShieldBlockListener((robot) => sound.play('shieldBlock', robot.type.shieldBlockSound));
+    setHackListener((robot) => sound.play('hack', robot.type.hackSound));
+    setTeleportListener((robot) => sound.play('teleport', robot.type.teleportSound));
+    setTrapListener((robot) => sound.play('trap', robot.type.trapSound));
+    setSpawnListener((robot) => sound.play('spawn', robot.type.spawnSound));
+    setMineListener((robot) => sound.play('mine', robot.type.mineSound));
     return () => {
+      setMineListener(undefined);
+      setSpawnListener(undefined);
+      setTrapListener(undefined);
+      setTeleportListener(undefined);
+      setHackListener(undefined);
+      setShieldBlockListener(undefined);
       setExplosionListener(undefined);
       setShieldListener(undefined);
       setStunListener(undefined);

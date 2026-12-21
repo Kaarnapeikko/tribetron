@@ -1,3 +1,4 @@
+import { notifyMine } from './area.svelte';
 import type { Area, Robot } from './types';
 
 export interface TrapType {
@@ -48,6 +49,7 @@ export class Trap {
   constructor(public trapType: TrapType) {}
 
   triggerTrap(area: Area, robot: Robot, map?: unknown): void {
+    if (this.trapType instanceof Mine) notifyMine(robot);
     if (this.trapType.damage) robot.receiveDamage(this.trapType.name, this.trapType.damage, map);
     if (this.trapType.specialEffect) this.trapType.specialEffect(robot);
     if (!this.trapType.permanent) area.setTrap();

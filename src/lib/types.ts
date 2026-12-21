@@ -35,6 +35,18 @@ export interface RobotType {
   shieldSound?: string;
   /** Sound played when this robot explodes. Defaults to the 'explosion' clip. */
   explosionSound?: string;
+  /** Sound played when this robot's shield absorbs a hit. Defaults to the 'shieldBlock' clip. */
+  shieldBlockSound?: string;
+  /** Sound played when this robot hacks an enemy. Defaults to the 'hack' clip. */
+  hackSound?: string;
+  /** Sound played when this robot is teleported. Defaults to the 'teleport' clip. */
+  teleportSound?: string;
+  /** Sound played when this robot lays a trap. Defaults to the 'trap' clip. */
+  trapSound?: string;
+  /** Sound played when this robot spawns a clone. Defaults to the 'spawn' clip. */
+  spawnSound?: string;
+  /** Sound played when this robot triggers a mine. Defaults to the 'explosion' clip. */
+  mineSound?: string;
   unplaceable?: boolean;
   destroyEffect?(bot: Robot, map: AreaMap, team: Team): void;
   receiveDamageEffect?(sourceBot: Robot, damage: number, map: AreaMap | undefined, melee?: boolean): void;

@@ -1,5 +1,5 @@
 import { add } from '../battlelog.svelte';
-import type { AreaMap } from '../area.svelte';
+import { notifyTrap, type AreaMap } from '../area.svelte';
 import { createTrap, getTrapTypes } from '../trap';
 import type { Robot, RobotType, Team } from '../types';
 import { locate, moveToClosestReachableOpponent } from './robottype';
@@ -21,6 +21,7 @@ export class Trapper implements RobotType {
       if (map.moveBotAway(area, closestOpponent)) {
         area.setTrap(createTrap(getTrapTypes()[0]));
         add('Trapper lays a mine');
+        notifyTrap(bot);
       }
     } else {
       add('Trapper moves towards enemy.');

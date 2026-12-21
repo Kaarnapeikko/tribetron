@@ -92,6 +92,50 @@ clips.explosion = (() => {
   });
 })();
 
+clips.shieldBlock = (() => {
+  const noise = makeNoise();
+  let phase = 0;
+  return synth(0.15, (t, p) => {
+    phase += (2 * Math.PI * 1200) / RATE;
+    return (0.5 * square(phase) + 0.3 * noise()) * (1 - p) ** 3;
+  });
+})();
+
+clips.hack = (() => {
+  let phase = 0;
+  return synth(0.3, (t, p) => {
+    phase += (2 * Math.PI * (500 + 400 * (Math.floor(p * 12) % 3))) / RATE;
+    return 0.45 * square(phase) * (1 - p);
+  });
+})();
+
+clips.teleport = (() => {
+  let phase = 0;
+  return synth(0.4, (t, p) => {
+    phase += (2 * Math.PI * (1400 - 1100 * p + 80 * Math.sin(2 * Math.PI * 30 * t))) / RATE;
+    return 0.5 * Math.sin(phase) * Math.sin(Math.PI * p);
+  });
+})();
+
+clips.trap = (() => {
+  const noise = makeNoise();
+  let phase = 0;
+  return synth(0.25, (t, p) => {
+    const tick = p < 0.4 ? 0 : 1;
+    phase += (2 * Math.PI * (tick ? 700 : 350)) / RATE;
+    const local = tick ? (p - 0.4) / 0.6 : p / 0.4;
+    return (0.5 * square(phase) + 0.2 * noise()) * (1 - local) ** 2;
+  });
+})();
+
+clips.spawn = (() => {
+  let phase = 0;
+  return synth(0.3, (t, p) => {
+    phase += (2 * Math.PI * (300 + 500 * p ** 0.5)) / RATE;
+    return 0.5 * Math.sin(phase) * Math.min(1, p * 10) * (1 - p) ** 0.7;
+  });
+})();
+
 mkdirSync(outDir, { recursive: true });
 for (const [name, samples] of Object.entries(clips)) {
   const file = join(outDir, `${name}.wav`);

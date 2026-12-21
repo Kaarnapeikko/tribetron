@@ -1,4 +1,4 @@
-import { markAppearance, type Area, type AreaMap } from './area.svelte';
+import { markAppearance, notifyShield, notifyTeleport, type Area, type AreaMap } from './area.svelte';
 import type { Robot } from './types';
 
 const imagePrefix = 'img/';
@@ -53,6 +53,7 @@ class Shield implements Ability {
   activate(_source: string, bot: Robot): boolean {
     if (!bot.destroyed) {
       bot.shield++;
+      notifyShield(bot);
       return true;
     }
     return false;
@@ -79,6 +80,7 @@ class Teleport implements Ability {
       if (from) {
         markAppearance(this.selectedBot, 'teleport');
         areaMap.moveBot(from, target);
+        notifyTeleport(this.selectedBot);
       }
       this.selectedBot = undefined;
       this.cooldownLeft = this.cooldown;

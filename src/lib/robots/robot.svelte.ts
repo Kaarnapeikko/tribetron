@@ -1,5 +1,5 @@
 import { add } from '../battlelog.svelte';
-import { notifyAttack, type AreaMap, type Scheduler } from '../area.svelte';
+import { notifyAttack, notifyHeal, notifyShieldBlock, notifyStun, type AreaMap, type Scheduler } from '../area.svelte';
 import { getGameSpeed } from '../settings';
 import type { GraphicsUtil } from './graphics';
 import type { Robot as RobotInterface, RobotType, Team } from '../types';
@@ -96,6 +96,7 @@ export class Robot implements RobotInterface {
     if (this.shield > 0) {
       this.shield--;
       this.shieldBlocked = true;
+      notifyShieldBlock(this);
       this.afterAnimationDelay(() => {
         this.shieldBlocked = false;
       });
@@ -125,6 +126,7 @@ export class Robot implements RobotInterface {
     this.healed = restored > 0 ? restored : heal;
     add(source + ' heals ' + this.type.typeName + ' for ' + heal + ' health');
     this.beingHealed = true;
+    notifyHeal(this);
     this.afterAnimationDelay(() => {
       this.beingHealed = false;
       this.healed = 0;
@@ -149,6 +151,7 @@ export class Robot implements RobotInterface {
 
   stun(stunTime: number): void {
     this.stunned = stunTime;
+    notifyStun(this);
   }
 
   cleanEffects(): void {
