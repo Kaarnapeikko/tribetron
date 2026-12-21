@@ -8,7 +8,7 @@ import {
   reset,
   wouldAttackDestroyBot,
 } from './abilities';
-import { createCoord, createMap } from './area.svelte';
+import { createCoord, createMap, getAppearance } from './area.svelte';
 import { fakeRobot } from './testdoubles';
 
 describe('Testing abilities', () => {
@@ -113,6 +113,18 @@ describe('Testing abilities', () => {
       expect(to.robot).toBe(bot);
       expect(teleport.cooldownLeft).toBe(teleport.cooldown);
       expect(actionPossible('Teleport', from, undefined)).toBe(false);
+    });
+
+    it('flags the teleported bot so the board fades it', () => {
+      const map = createMap(5, 5);
+      const bot = fakeRobot();
+      const from = map.getAreaByCoord(createCoord(1, 1))!;
+      from.setRobot(bot);
+      const teleport = getAbilityByName('Teleport')!;
+      teleport.activate('test', bot, map, from);
+      expect(getAppearance(bot)).toBeUndefined();
+      teleport.activate('test', bot, map, map.getAreaByCoord(createCoord(3, 3))!);
+      expect(getAppearance(bot)).toBe('teleport');
     });
 
     it('reports possible actions by area content', () => {

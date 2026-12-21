@@ -25,6 +25,23 @@ export function setAttackListener(listener: ((robot: Robot) => void) | undefined
   attackListener = listener;
 }
 
+/** How a robot should enter the board on its next render: a teleport fade, or a spawned clone. */
+export type Appearance = 'teleport' | 'spawn';
+
+const appearances = new WeakMap<Robot, Appearance>();
+
+/** Flags a robot so the board animates its next appearance. The flag lapses once the render has flushed. */
+export function markAppearance(robot: Robot, kind: Appearance): void {
+  appearances.set(robot, kind);
+  setTimeout(() => {
+    if (appearances.get(robot) === kind) appearances.delete(robot);
+  }, 0);
+}
+
+export function getAppearance(robot: Robot): Appearance | undefined {
+  return appearances.get(robot);
+}
+
 export function notifyAttack(robot: Robot): void {
   attackListener?.(robot);
 }

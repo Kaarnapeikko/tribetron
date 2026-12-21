@@ -1,4 +1,4 @@
-import type { Area, AreaMap } from './area.svelte';
+import { markAppearance, type Area, type AreaMap } from './area.svelte';
 import type { Robot } from './types';
 
 const imagePrefix = 'img/';
@@ -76,7 +76,10 @@ class Teleport implements Ability {
     }
     if (target.isEmpty()) {
       const from = areaMap.findAreaWhereBotIs(this.selectedBot);
-      if (from) areaMap.moveBot(from, target);
+      if (from) {
+        markAppearance(this.selectedBot, 'teleport');
+        areaMap.moveBot(from, target);
+      }
       this.selectedBot = undefined;
       this.cooldownLeft = this.cooldown;
       return true;

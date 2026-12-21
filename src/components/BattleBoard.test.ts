@@ -1,7 +1,7 @@
 import { render } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createCoord, createMap } from '../lib/area.svelte';
+import { createCoord, createMap, markAppearance } from '../lib/area.svelte';
 import { getLog } from '../lib/battlelog.svelte';
 import { noGraphics } from '../lib/robots/graphics';
 import { createRobotRegistry } from '../lib/robots/registry';
@@ -168,6 +168,61 @@ test('status animation classes follow the robot flags', async () => {
   await tick();
   expect(container.querySelector('.shield')?.classList.contains('shield_pulse')).toBe(true);
   expect(container.querySelector('.robot')?.classList.contains('hack_glitch')).toBe(true);
+});
+
+test('a teleported robot fades in at the target instead of gliding', async () => {
+  const { map, bot } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  markAppearance(bot, 'teleport');
+  moveBot(map, bot);
+  await tick();
+  const robot = container.querySelector<HTMLElement>('.robot');
+  expect(robot?.closest('td')?.cellIndex).toBe(4);
+  expect(robot?.style.transition).toContain('opacity');
+  expect(robot?.style.transition).not.toContain('translate');
+  expect(robot?.style.getPropertyValue('opacity')).toBe('1');
+});
+
+test('a robot placed after the first render pops in', async () => {
+  const { map } = setup();
+  const registry = createRobotRegistry({ graphics: noGraphics, scheduler: () => undefined });
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  const placed = registry.createRobotUsingTypeName('hunter');
+  createTeam('team2', [placed], false);
+  map.tryToPlaceRobot(placed, createCoord(2, 1));
+  await tick();
+  const robots = container.querySelectorAll<HTMLElement>('.robot');
+  expect(robots).toHaveLength(2);
+  const popped = [...robots].find((r) => r.closest('td')?.cellIndex === 2)!;
+  expect(popped.style.transition).toContain('scale');
+});
+
+test('a spawned clone appears with the spawn animation', async () => {
+  const { map } = setup();
+  const registry = createRobotRegistry({ graphics: noGraphics, scheduler: () => undefined });
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  const clone = registry.createRobotUsingTypeName('hunter');
+  createTeam('team2', [clone], false);
+  markAppearance(clone, 'spawn');
+  map.tryToPlaceRobot(clone, createCoord(2, 1));
+  await tick();
+  const el = [...container.querySelectorAll<HTMLElement>('.robot')].find((r) => r.closest('td')?.cellIndex === 2)!;
+  expect(el.style.transition).toContain('scale');
+});
+
+test('appearance animations are skipped with reduced motion', async () => {
+  const { map, bot } = setup();
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} }));
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  markAppearance(bot, 'teleport');
+  moveBot(map, bot);
+  await tick();
+  expect(container.querySelector<HTMLElement>('.robot')?.style.transition).toBe('');
+  vi.unstubAllGlobals();
 });
 
 test('explosions and nukes get timed animation durations and a nuke shakes the board', async () => {

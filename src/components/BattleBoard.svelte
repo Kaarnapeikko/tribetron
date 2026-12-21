@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { fade, scale } from 'svelte/transition';
   import { feedbackTimings, motionDuration, scaledMotionDuration } from '../lib/actions';
+  import { getAppearance, type Area, type AreaMap } from '../lib/area.svelte';
   import { EXPLOSION_MS, explosionBaseMs } from '../lib/area.svelte';
-  import type { Area, AreaMap } from '../lib/area.svelte';
   import type { Robot } from '../lib/robots/robot.svelte';
 
   interface Props {
@@ -23,7 +24,23 @@
   /** Last known position of each robot, relative to the table (so scrolling does not matter). */
   let lastPositions = new WeakMap<Robot, { x: number; y: number }>();
   /** Offset of a robot that moved in the current render flush; its overlays glide by the same amount. */
-  const pendingMoves = new WeakMap<Robot, { dx: number; dy: number } | null>();
+  type Effect = { kind: 'glide'; dx: number; dy: number } | { kind: 'teleport' | 'spawn' | 'pop' };
+  const pendingMoves = new WeakMap<Robot, Effect | null>();
+  /** Robots already rendered once; an unseen robot appearing after the first render pops in. */
+  const seen = new WeakSet<Robot>();
+  let ready = false;
+  onMount(() => {
+    ready = true;
+  });
+
+  const APPEAR_MS = { teleport: 300, spawn: 400, pop: 250 };
+  const APPEAR_SCALE = { teleport: 1, spawn: 0.2, pop: 0.5 };
+
+  /** Out transition for a robot that teleports away: fades at the source cell, otherwise leaves instantly. */
+  function teleportOut(_node: Element, params: { bot: Robot }) {
+    const duration = getAppearance(params.bot) === 'teleport' ? scaledMotionDuration(APPEAR_MS.teleport) : 0;
+    return { duration, css: (t: number) => `opacity: ${t};` };
+  }
 
   // Layout changes shift table-relative coordinates, so remembered positions are dropped instead of animated.
   function forgetPositions() {
@@ -45,31 +62,48 @@
    */
   function glide(node: HTMLElement, params: { bot: Robot; kind: string }) {
     const { bot, kind } = params;
-    let offset: { dx: number; dy: number } | null | undefined;
+    let offset: Effect | null | undefined;
     if (kind === 'robot') {
       const now = positionOf(node);
       const before = lastPositions.get(bot);
       lastPositions.set(bot, now);
-      offset = !bot.destroyed && before && (before.x !== now.x || before.y !== now.y) ? { dx: before.x - now.x, dy: before.y - now.y } : null;
+      const appearance = getAppearance(bot);
+      if (appearance === 'teleport') offset = { kind: 'teleport' };
+      else if (!seen.has(bot) && ready) offset = { kind: appearance === 'spawn' ? 'spawn' : 'pop' };
+      else if (!bot.destroyed && before && (before.x !== now.x || before.y !== now.y)) offset = { kind: 'glide', dx: before.x - now.x, dy: before.y - now.y };
+      else offset = null;
+      seen.add(bot);
       pendingMoves.set(bot, offset);
       queueMicrotask(() => pendingMoves.delete(bot));
     } else {
       offset = pendingMoves.get(bot);
     }
-    const duration = motionDuration(250);
+    const duration = !offset ? 0 : offset.kind === 'glide' ? motionDuration(250) : scaledMotionDuration(APPEAR_MS[offset.kind]);
     if (!offset || duration === 0) return;
     node.style.transition = 'none';
-    node.style.setProperty('translate', `${offset.dx}px ${offset.dy}px`);
     node.style.zIndex = '20';
-    void node.offsetWidth; // force reflow so the inverse offset is applied before transitioning
-    node.style.setProperty('transition', `translate ${duration}ms ease-out`);
-    node.style.setProperty('translate', '0px 0px');
+    if (offset.kind === 'glide') {
+      node.style.setProperty('translate', `${offset.dx}px ${offset.dy}px`);
+      void node.offsetWidth; // force reflow so the inverse offset is applied before transitioning
+      node.style.setProperty('transition', `translate ${duration}ms ease-out`);
+      node.style.setProperty('translate', '0px 0px');
+    } else {
+      // Fade in (teleport target, spawned clone, placed bot); spawn and pop also grow via the independent `scale`.
+      node.style.setProperty('opacity', '0');
+      node.style.setProperty('scale', String(APPEAR_SCALE[offset.kind]));
+      void node.offsetWidth;
+      node.style.setProperty('transition', `opacity ${duration}ms ease-out, scale ${duration}ms ease-out`);
+      node.style.setProperty('opacity', '1');
+      node.style.setProperty('scale', '1');
+    }
     let timer: ReturnType<typeof setTimeout> | undefined;
     const done = () => {
       clearTimeout(timer);
       node.removeEventListener('transitionend', onEnd);
       node.style.transition = '';
       node.style.removeProperty('translate');
+      node.style.removeProperty('opacity');
+      node.style.removeProperty('scale');
       node.style.zIndex = '';
     };
     const onEnd = (e: TransitionEvent) => {
@@ -107,9 +141,9 @@
             onclick={() => onAreaClick?.(area)}
           >
             {#if bot}
-              <div class={['robot', bot.getTypeClass(), bot.hackGlitch && 'hack_glitch', bot.destroyed && 'robot_destroyed']} style:--fx-ms="{scaledMotionDuration(400)}ms" data-bot={bot.type.typeName} use:glide={{ bot, kind: 'robot' }}></div>
-              {#if bot.destroyed}<div class="broken" style:--fx-ms="{scaledMotionDuration(500)}ms" use:glide={{ bot, kind: 'broken' }}></div>{/if}
-              {#if !bot.destroyed && bot.stunned > 0}<div class="stunned" style:--fx-ms="{scaledMotionDuration(800)}ms" use:glide={{ bot, kind: 'stunned' }}></div>{/if}
+              <div class={['robot', bot.getTypeClass(), bot.hackGlitch && 'hack_glitch', bot.destroyed && 'robot_destroyed']} style:--fx-ms="{scaledMotionDuration(400)}ms" data-bot={bot.type.typeName} out:teleportOut={{ bot }} use:glide={{ bot, kind: 'robot' }}></div>
+              {#if bot.destroyed}<div class="broken"></div>{/if}
+              {#if !bot.destroyed && bot.stunned > 0}<div class="stunned" style:--fx-ms="{scaledMotionDuration(800)}ms" out:teleportOut={{ bot }} use:glide={{ bot, kind: 'stunned' }}></div>{/if}
               {#if !bot.destroyed && bot.shield > 0}<div
                   class={['shield', bot.shieldBlocked && 'shield_pulse']}
                   style:--fx-ms="{scaledMotionDuration(300)}ms"
@@ -121,6 +155,7 @@
               {@const percent = bot.calculatePercentageOfHealth()}
               <div
                 class="health"
+                out:teleportOut={{ bot }}
                 style="--bar-ms:{timings.barMs}ms; --trail-delay:{timings.trailDelayMs}ms;"
                 use:glide={{ bot, kind: 'health' }}
               >

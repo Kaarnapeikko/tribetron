@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCoord, createMap, setAttackListener, type AreaMap } from '../area.svelte';
+import { createCoord, createMap, getAppearance, setAttackListener, type AreaMap } from '../area.svelte';
 import { getLog } from '../battlelog.svelte';
 import { createGameState } from '../game.svelte';
 import { getGameSpeed } from '../settings';
@@ -342,6 +342,15 @@ describe('Testing bots', () => {
       expect(multiplicator.team.robots.length).toEqual(2);
       multiplicator.takeTurn(map);
       expect(multiplicator.team.robots.length).toEqual(3);
+    });
+
+    it('flags the clone it leaves behind as spawned', () => {
+      const multiplicator = createTeamWithRobotAndPlaceOnMap('multiplicator', false, 3, 5);
+      const enemy = createTeamWithRobotAndPlaceOnMap('box', true, 1, 2);
+      createGameState([multiplicator.team, enemy.team], 25);
+      multiplicator.takeTurn(map);
+      const clone = multiplicator.team.robots.find((r) => r !== multiplicator)!;
+      expect(getAppearance(clone)).toBe('spawn');
     });
 
     it('deals damage to enemy instead of creating a clone', () => {
