@@ -1,4 +1,4 @@
-// Generates the music loops in public/music/ (mono, 8-bit, 11025 Hz WAV): battle, victory and defeat.
+// Generates the music loops in public/music/ (mono, 8-bit, 11025 Hz WAV): battle, minigame, venture, victory and defeat.
 // No dependencies and fully deterministic. The output is original synthesized music, released under CC0.
 // The menu track is the existing public/Tribetron.mp3 and is not touched here.
 // Usage: node scripts/gen-music.mjs
@@ -86,6 +86,38 @@ tracks.battle = (() => {
     }
   });
   return render(150, 16, notes);
+})();
+
+// Minigame: light 4 bar C major bounce at 120 bpm (8 s), used by /pairs, /conquest and /chess. Loops.
+tracks.minigame = (() => {
+  const notes = [];
+  const roots = [48, 45, 53, 55]; // C A F G
+  const melody = [0, 4, 7, 4, 12, 7, 4, 7];
+  roots.forEach((root, bar) => {
+    for (let beat = 0; beat < 4; beat++) {
+      notes.push([bar * 4 + beat, 0.5, beat % 2 ? root + 7 : root, 'bass', 0.4]);
+    }
+    notes.push([bar * 4 + 2, 0.15, 0, 'hat', 0.1], [bar * 4 + 3.5, 0.15, 0, 'hat', 0.1]);
+    for (let step = 0; step < 8; step++) {
+      notes.push([bar * 4 + step / 2, 0.5, root + 24 + melody[(step + bar) % 8], 'lead', 0.14]);
+    }
+  });
+  return render(120, 16, notes);
+})();
+
+// Venture: slow, moody D minor wander at 110 bpm (about 8.7 s), used by /venture. Loops.
+tracks.venture = (() => {
+  const notes = [];
+  const roots = [38, 34, 36, 33]; // D Bb C A
+  const scale = [0, 3, 7, 10, 12, 10, 7, 3];
+  roots.forEach((root, bar) => {
+    notes.push([bar * 4, 4, root, 'bass', 0.5], [bar * 4, 4, root + 7, 'bass', 0.25]);
+    for (let step = 0; step < 4; step++) {
+      notes.push([bar * 4 + step, 1.5, root + 24 + scale[(step * 2 + bar) % 8], 'lead', 0.15]);
+    }
+    notes.push([bar * 4 + 1, 0.2, 0, 'hat', 0.08], [bar * 4 + 3, 0.2, 0, 'hat', 0.08]);
+  });
+  return render(110, 16, notes);
 })();
 
 // Victory: ascending C major fanfare ending on a held chord (4.8 s).

@@ -12,8 +12,14 @@ test.each(BATTLE_ROUTES)('battle route %s plays the battle track until the battl
   expect(trackForRoute(path, 'defeat')).toBe('defeat');
 });
 
-test('victory route and minigames', () => {
+test('victory route plays the victory track', () => {
   expect(trackForRoute('/victory')).toBe('victory');
-  expect(trackForRoute('/chess')).toBe('battle');
-  expect(trackForRoute('/pairs')).toBe('battle');
+});
+
+test.each(['/pairs', '/conquest', '/chess'])('minigame route %s plays the minigame track', (path) => {
+  expect(trackForRoute(path)).toBe('minigame');
+});
+
+test('venture has its own track', () => {
+  expect(trackForRoute('/venture')).toBe('venture');
 });
