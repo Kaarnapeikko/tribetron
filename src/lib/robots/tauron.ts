@@ -10,6 +10,7 @@ export class Tauron implements RobotType {
   meleeDamage = 15;
   intelligence = 'low';
   typeName = 'tauron';
+  attackSound = 'sfx/clang.wav';
   description = 'Tauron will charge towards enemy dealing massive damage';
 
   takeTurn(bot: Robot, map: AreaMap): void {

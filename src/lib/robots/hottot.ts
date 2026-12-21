@@ -10,6 +10,7 @@ export class HotTot implements RobotType {
   meleeDamage = 9;
   intelligence = 'insane';
   typeName = 'hottot';
+  attackSound = 'sfx/smash.wav';
   description = 'Hottot is like a Psycho, but will create Totters when destroyed.';
   readonly #deps: RobotDeps;
 

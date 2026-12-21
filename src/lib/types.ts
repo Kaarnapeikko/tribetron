@@ -58,7 +58,15 @@ export interface Robot {
   setTeam(team: Team): void;
   takeTurn(map: AreaMap): void;
   receiveHealing(source: string, amount: number): void;
-  receiveDamage(source: string, damage: number, map?: unknown, sourceBot?: Robot, melee?: boolean): void;
+  /** `hitSound` (relative to public/) is played for sourceless damage, unless a shield absorbs the hit. */
+  receiveDamage(
+    source: string,
+    damage: number,
+    map?: unknown,
+    sourceBot?: Robot,
+    melee?: boolean,
+    hitSound?: string,
+  ): void;
   stun(turns: number): void;
   resetHealth(): void;
 }

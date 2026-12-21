@@ -10,6 +10,7 @@ export class Colossus implements RobotType {
   meleeDamage = 30;
   intelligence = 'medium';
   typeName = 'colossus';
+  attackSound = 'sfx/smash.wav';
   cannotBeTeleported = true;
   description = 'Colossus crushes any enemy under its treadmills.';
 

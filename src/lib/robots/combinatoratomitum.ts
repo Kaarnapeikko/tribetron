@@ -11,6 +11,7 @@ export class CombinatorAtomitum implements RobotType {
   meleeDamage = 5;
   intelligence = 'medium';
   typeName = 'atomitum';
+  attackSound = 'sfx/radiation.wav';
   cannotBeTeleported = true;
   unplaceable = true;
   description = 'Atomitum tries to reach its other half, Plutan, and combine with it into Colossus.';

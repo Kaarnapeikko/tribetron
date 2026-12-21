@@ -11,6 +11,7 @@ export class Zipper implements RobotType {
   range = 3;
   intelligence = 'low';
   typeName = 'zipper';
+  attackSound = 'sfx/shot.wav';
   description = 'Zipper prefers to attack opponent from range but will not retreat from close combat either.';
 
   takeTurn(bot: Robot, map: AreaMap, team: Team): void {

@@ -92,7 +92,8 @@ export class RobotRegistry implements RobotFactory {
   getDetails(botType: RobotType): string[] {
     const details: string[] = [];
     for (const [key, value] of Object.entries(botType)) {
-      if (typeof value !== 'function' && key !== 'typeName' && key !== 'description') {
+      // Sound clip paths (attackSound, moveSound, ...) are not stats, so they stay out of the details.
+      if (typeof value !== 'function' && key !== 'typeName' && key !== 'description' && !key.endsWith('Sound')) {
         details.push(value === true ? key : key + ': ' + value);
       }
     }

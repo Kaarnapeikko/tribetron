@@ -10,6 +10,7 @@ export class Psycho implements RobotType {
   meleeDamage = 10;
   intelligence = 'insane';
   typeName = 'psycho';
+  attackSound = 'sfx/clang.wav';
   description = 'Psycho will attack any robot that enters its radar in diagonal or horizontal line';
 
   takeTurn(bot: Robot, map: AreaMap): void {

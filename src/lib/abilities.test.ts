@@ -69,7 +69,7 @@ describe('Testing abilities', () => {
     it('damages 15 percent of max health but not destroyed bots', () => {
       const bot = fakeRobot({ maxHealth: 100 });
       expect(getAbilityByName('Attack')!.activate('test', bot)).toBe(true);
-      expect(bot.receiveDamage).toHaveBeenCalledWith('test', 15, undefined);
+      expect(bot.receiveDamage).toHaveBeenCalledWith('test', 15, undefined, undefined, false, 'sfx/laser.wav');
       bot.destroyed = true;
       expect(getAbilityByName('Attack')!.activate('test', bot)).toBe(false);
     });

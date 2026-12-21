@@ -12,6 +12,7 @@ export class Titan implements RobotType {
   range = 5;
   intelligence = 'medium';
   typeName = 'titan';
+  attackSound = 'sfx/cannon.wav';
   cannotBeTeleported = true;
   description = 'Titan delivers massive damage from range and even more at melee combat.';
 

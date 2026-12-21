@@ -11,6 +11,7 @@ export class CombinatorPlutan implements RobotType {
   meleeDamage = 6;
   intelligence = 'medium';
   typeName = 'plutan';
+  attackSound = 'sfx/radiation.wav';
   cannotBeTeleported = true;
   unplaceable = true;
   description = 'Plutan tries to reach its other half, Atomitum, and combine with it into Colossus.';

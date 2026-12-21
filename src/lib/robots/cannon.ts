@@ -11,6 +11,7 @@ export class Cannon implements RobotType {
   range = 8;
   intelligence = 'medium';
   typeName = 'cannon';
+  attackSound = 'sfx/cannon.wav';
   description =
     'Volleys from Cannon inflict explosive damage to target and surrounding bots. Unable to attack if enemy is in close range, so Cannon tries to retreat.';
   readonly #deps: RobotDeps;

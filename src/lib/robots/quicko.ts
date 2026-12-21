@@ -10,6 +10,7 @@ export class Quicko implements RobotType {
   meleeDamage = 4;
   intelligence = 'low';
   typeName = 'quicko';
+  attackSound = 'sfx/clang.wav';
   description = 'Quicko moves or attacks twice each turn.';
 
   takeTurn(bot: Robot, map: AreaMap, team: Team, doNotRepeat?: boolean): void {

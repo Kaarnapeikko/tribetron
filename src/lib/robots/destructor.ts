@@ -10,6 +10,7 @@ export class Destructor implements RobotType {
   meleeDamage = 18;
   intelligence = 'low';
   typeName = 'destructor';
+  attackSound = 'sfx/clang.wav';
   description = 'Desctructor crushes its opponents with devastating blows.';
 
   takeTurn(bot: Robot, map: AreaMap, team: Team): void {

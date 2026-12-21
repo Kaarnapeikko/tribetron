@@ -96,6 +96,46 @@ describe('Testing bots', () => {
     expect(bot.currentHealth).toEqual(0);
   });
 
+  it('plays no attack sound when a shield absorbs the hit, sourced or sourceless', () => {
+    const types = registry.getTypesAsObjects();
+    const bot = registry.createRobot(types[1]);
+    const attacker = registry.createRobot(types[2]);
+    const listener = vi.fn();
+    setAttackListener(listener);
+    try {
+      bot.shield = 2;
+      bot.receiveDamage('test', 1, undefined, attacker);
+      bot.receiveDamage('mine', 1, undefined, undefined, false, 'sfx/blast.wav');
+      expect(listener).not.toHaveBeenCalled();
+      expect(bot.shield).toBe(0);
+      bot.receiveDamage('test', 1, undefined, attacker);
+      expect(listener).toHaveBeenCalledExactlyOnceWith(attacker, undefined);
+    } finally {
+      setAttackListener(undefined);
+    }
+  });
+
+  it('plays the given clip for sourceless damage with the victim as robot', () => {
+    const bot = registry.createRobot(registry.getTypesAsObjects()[1]);
+    const listener = vi.fn();
+    setAttackListener(listener);
+    try {
+      bot.receiveDamage('mine', 1, undefined, undefined, false, 'sfx/blast.wav');
+      expect(listener).toHaveBeenCalledExactlyOnceWith(bot, 'sfx/blast.wav');
+    } finally {
+      setAttackListener(undefined);
+    }
+  });
+
+  it('every robot attackSound refers to an existing clip in public/', () => {
+    const clips = Object.keys(import.meta.glob('/public/sfx/*.wav'));
+    const withSound = registry.getTypesAsObjects().filter((type) => type.attackSound);
+    expect(withSound.length).toBeGreaterThan(10);
+    for (const type of withSound) {
+      expect(clips, type.typeName).toContain('/public/' + type.attackSound);
+    }
+  });
+
   it('notifies the attack listener with the attacker, not on healing or sourceless damage', () => {
     const types = registry.getTypesAsObjects();
     const bot = registry.createRobot(types[1]);
@@ -107,7 +147,7 @@ describe('Testing bots', () => {
       bot.receiveDamage('mine', 1);
       expect(listener).not.toHaveBeenCalled();
       bot.receiveDamage('test', 1, undefined, attacker);
-      expect(listener).toHaveBeenCalledExactlyOnceWith(attacker);
+      expect(listener).toHaveBeenCalledExactlyOnceWith(attacker, undefined);
     } finally {
       setAttackListener(undefined);
     }

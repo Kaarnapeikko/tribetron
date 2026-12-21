@@ -9,6 +9,8 @@ export interface TrapType {
   stunTime?: number;
   /** Visual played by the board: a one-off burst when the trap is spent, or a looping bubbling for permanent traps. */
   effect: 'burst' | 'bubble';
+  /** Clip played when the trap damages a robot, relative to public/. */
+  hitSound?: string;
   specialEffect?(robot: Robot): void;
 }
 
@@ -17,6 +19,7 @@ export class Mine implements TrapType {
   cssName = 'mine';
   damage = 5;
   jsonName = 'mine';
+  hitSound = 'sfx/blast.wav';
   effect = 'burst' as const;
 }
 
@@ -37,6 +40,7 @@ export class PlasmaPool implements TrapType {
   damage = 2;
   permanent = true;
   jsonName = 'plasma';
+  hitSound = 'sfx/radiation.wav';
   effect = 'bubble' as const;
 }
 
@@ -48,7 +52,8 @@ export class Trap {
   constructor(public trapType: TrapType) {}
 
   triggerTrap(area: Area, robot: Robot, map?: unknown): void {
-    if (this.trapType.damage) robot.receiveDamage(this.trapType.name, this.trapType.damage, map);
+    if (this.trapType.damage)
+      robot.receiveDamage(this.trapType.name, this.trapType.damage, map, undefined, false, this.trapType.hitSound);
     if (this.trapType.specialEffect) this.trapType.specialEffect(robot);
     if (!this.trapType.permanent) area.setTrap();
   }

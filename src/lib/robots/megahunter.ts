@@ -10,6 +10,7 @@ export class MegaHunter implements RobotType {
   meleeDamage = 15;
   intelligence = 'medium';
   typeName = 'megahunter';
+  attackSound = 'sfx/clang.wav';
   description = 'MegaHunter is three times as strong as Hunter and upon destruction will split into them.';
   readonly #deps: RobotDeps;
 

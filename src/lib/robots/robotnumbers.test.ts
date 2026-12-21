@@ -345,7 +345,7 @@ const legacyTypeOrder = [
 ];
 
 function dataProperties(type: object): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(type).filter(([, value]) => typeof value !== 'function'));
+  return Object.fromEntries(Object.entries(type).filter(([key, value]) => typeof value !== 'function' && !key.endsWith('Sound')));
 }
 
 describe('Robot type numbers', () => {

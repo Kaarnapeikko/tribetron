@@ -18,10 +18,14 @@ export function setMoveListener(listener: ((robot: Robot) => void) | undefined):
   moveListener = listener;
 }
 
-/** Called with the robot that was just attacked. Set by the UI to play attack sounds. */
-let attackListener: ((robot: Robot) => void) | undefined;
+/**
+ * Called when a hit lands. `robot` is the attacker, or the victim for sourceless damage (traps, reflected damage).
+ * `sound` is a clip override relative to public/. Set by the UI to play attack sounds.
+ */
+type AttackListener = (robot: Robot, sound?: string) => void;
+let attackListener: AttackListener | undefined;
 
-export function setAttackListener(listener: ((robot: Robot) => void) | undefined): void {
+export function setAttackListener(listener: AttackListener | undefined): void {
   attackListener = listener;
 }
 
@@ -85,8 +89,8 @@ export function getAppearance(robot: Robot): Appearance | undefined {
   return appearances.get(robot);
 }
 
-export function notifyAttack(robot: Robot): void {
-  attackListener?.(robot);
+export function notifyAttack(robot: Robot, sound?: string): void {
+  attackListener?.(robot, sound);
 }
 
 export interface Coord {
