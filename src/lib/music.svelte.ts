@@ -1,13 +1,15 @@
 import { BATTLE_ROUTES, HUB_ROUTES } from './router.svelte';
 
-export type MusicTrack = 'menu' | 'battle' | 'minigame' | 'venture' | 'victory' | 'defeat';
+export type MusicTrack = 'menu' | 'battle' | 'pairs' | 'conquest' | 'chess' | 'venture' | 'victory' | 'defeat';
 export type BattleOutcome = 'victory' | 'defeat';
 
 /** Track file per name, relative to public/. The menu track is the original Tribetron.mp3. */
 export const TRACK_SOURCES: Record<MusicTrack, string> = {
   menu: 'Tribetron.mp3',
   battle: 'music/battle.wav',
-  minigame: 'music/minigame.wav',
+  pairs: 'music/pairs.wav',
+  conquest: 'music/conquest.wav',
+  chess: 'music/chess.wav',
   venture: 'music/venture.wav',
   victory: 'music/victory.wav',
   defeat: 'music/defeat.wav',
@@ -16,24 +18,22 @@ export const TRACK_SOURCES: Record<MusicTrack, string> = {
 /** The outcome of the battle on screen, set by the battle screen once it is over. There is no separate defeat route. */
 export const battleState = $state<{ outcome?: BattleOutcome }>({});
 
+const MINIGAME_TRACKS = { '/pairs': 'pairs', '/conquest': 'conquest', '/chess': 'chess', '/venture': 'venture' } as const;
 const hubRoutes: readonly string[] = HUB_ROUTES;
 const battleRoutes: readonly string[] = BATTLE_ROUTES;
-const minigameRoutes: readonly string[] = ['/pairs', '/conquest', '/chess'];
 
 /**
  * Picks the music for a route:
  * - hub routes (HUB_ROUTES): menu
  * - /victory: victory
  * - /rumble, /battle, /custombattle (BATTLE_ROUTES): battle, or victory/defeat once the battle is over
- * - /venture: venture
- * - /pairs, /conquest, /chess (the other minigames): minigame
+ * - each minigame has its own track: /pairs, /conquest, /chess and /venture
  * - anything else: battle
  */
 export function trackForRoute(path: string, outcome?: BattleOutcome): MusicTrack {
   if (path === '/victory') return 'victory';
   if (hubRoutes.includes(path)) return 'menu';
   if (battleRoutes.includes(path) && outcome) return outcome;
-  if (path === '/venture') return 'venture';
-  if (minigameRoutes.includes(path)) return 'minigame';
+  if (path === '/pairs' || path === '/conquest' || path === '/chess' || path === '/venture') return MINIGAME_TRACKS[path];
   return 'battle';
 }

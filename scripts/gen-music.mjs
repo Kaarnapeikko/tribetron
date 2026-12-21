@@ -1,4 +1,4 @@
-// Generates the music loops in public/music/ (mono, 8-bit, 11025 Hz WAV): battle, minigame, venture, victory and defeat.
+// Generates the music loops in public/music/ (mono, 8-bit, 11025 Hz WAV): battle, pairs, conquest, chess, venture, victory and defeat.
 // No dependencies and fully deterministic. The output is original synthesized music, released under CC0.
 // The menu track is the existing public/Tribetron.mp3 and is not touched here.
 // Usage: node scripts/gen-music.mjs
@@ -88,8 +88,8 @@ tracks.battle = (() => {
   return render(150, 16, notes);
 })();
 
-// Minigame: light 4 bar C major bounce at 120 bpm (8 s), used by /pairs, /conquest and /chess. Loops.
-tracks.minigame = (() => {
+// Pairs: light 4 bar C major bounce at 120 bpm (8 s), used by /pairs. Loops.
+tracks.pairs = (() => {
   const notes = [];
   const roots = [48, 45, 53, 55]; // C A F G
   const melody = [0, 4, 7, 4, 12, 7, 4, 7];
@@ -103,6 +103,38 @@ tracks.minigame = (() => {
     }
   });
   return render(120, 16, notes);
+})();
+
+// Conquest: martial 4 bar E minor march at 132 bpm (about 7.3 s), used by /conquest. Loops.
+tracks.conquest = (() => {
+  const notes = [];
+  const roots = [40, 36, 43, 38]; // E C G D
+  const fanfare = [0, 0, 7, 0, 10, 7, 3, 7];
+  roots.forEach((root, bar) => {
+    for (let beat = 0; beat < 4; beat++) {
+      notes.push([bar * 4 + beat, 0.4, root, 'bass', 0.5]);
+      notes.push([bar * 4 + beat, 0.2, 0, 'hat', beat % 2 ? 0.2 : 0.1]);
+    }
+    for (let step = 0; step < 8; step++) {
+      if (step % 4 === 3) continue;
+      notes.push([bar * 4 + step / 2, 0.4, root + 24 + fanfare[(step + bar) % 8], 'lead', 0.15]);
+    }
+  });
+  return render(132, 16, notes);
+})();
+
+// Chess: calm, thoughtful 4 bar G major pattern at 110 bpm (about 8.7 s), used by /chess. Loops.
+tracks.chess = (() => {
+  const notes = [];
+  const roots = [43, 40, 36, 38]; // G E C D
+  const pattern = [0, 7, 4, 7, 12, 7, 4, 7];
+  roots.forEach((root, bar) => {
+    notes.push([bar * 4, 4, root, 'bass', 0.45]);
+    for (let step = 0; step < 8; step++) {
+      notes.push([bar * 4 + step / 2, 1, root + 24 + pattern[step], 'lead', 0.12]);
+    }
+  });
+  return render(110, 16, notes);
 })();
 
 // Venture: slow, moody D minor wander at 110 bpm (about 8.7 s), used by /venture. Loops.

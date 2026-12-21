@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { BATTLE_ROUTES, HUB_ROUTES } from './router.svelte';
-import { trackForRoute } from './music.svelte';
+import { BATTLE_ROUTES, HUB_ROUTES, MINIGAME_ROUTES } from './router.svelte';
+import { TRACK_SOURCES, trackForRoute } from './music.svelte';
 
 test.each(HUB_ROUTES)('hub route %s plays the menu track', (path) => {
   expect(trackForRoute(path)).toBe('menu');
@@ -16,10 +16,23 @@ test('victory route plays the victory track', () => {
   expect(trackForRoute('/victory')).toBe('victory');
 });
 
-test.each(['/pairs', '/conquest', '/chess'])('minigame route %s plays the minigame track', (path) => {
-  expect(trackForRoute(path)).toBe('minigame');
+test.each([
+  ['/pairs', 'pairs'],
+  ['/conquest', 'conquest'],
+  ['/chess', 'chess'],
+  ['/venture', 'venture'],
+] as const)('minigame route %s has its own track %s', (path, track) => {
+  expect(trackForRoute(path)).toBe(track);
 });
 
-test('venture has its own track', () => {
-  expect(trackForRoute('/venture')).toBe('venture');
+test('every minigame route has a distinct track that is not the battle or menu track', () => {
+  const tracks = MINIGAME_ROUTES.filter((p) => p !== '/victory').map((p) => trackForRoute(p));
+  expect(new Set(tracks).size).toBe(tracks.length);
+  expect(tracks).not.toContain('battle');
+  expect(tracks).not.toContain('menu');
+});
+
+test('every track has a distinct source file', () => {
+  const sources = Object.values(TRACK_SOURCES);
+  expect(new Set(sources).size).toBe(sources.length);
 });
