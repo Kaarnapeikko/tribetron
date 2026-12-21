@@ -41,7 +41,7 @@
    * position (inverse offset via the independent `translate` property, as `transform` is used for scaling)
    * and then transitions to its place. Only the robot element is measured; its overlays (status, health)
    * mount right after it in the same flush and reuse its offset, so an overlay that appears without a move
-   * never animates. Newly placed robots have no earlier position and are not animated.
+   * never animates. A destroyed robot never glides. Newly placed robots have no earlier position and are not animated.
    */
   function glide(node: HTMLElement, params: { bot: Robot; kind: string }) {
     const { bot, kind } = params;
@@ -50,7 +50,7 @@
       const now = positionOf(node);
       const before = lastPositions.get(bot);
       lastPositions.set(bot, now);
-      offset = before && (before.x !== now.x || before.y !== now.y) ? { dx: before.x - now.x, dy: before.y - now.y } : null;
+      offset = !bot.destroyed && before && (before.x !== now.x || before.y !== now.y) ? { dx: before.x - now.x, dy: before.y - now.y } : null;
       pendingMoves.set(bot, offset);
       queueMicrotask(() => pendingMoves.delete(bot));
     } else {

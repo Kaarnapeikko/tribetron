@@ -89,6 +89,23 @@ test('an overlay appearing without a move does not glide', async () => {
   expect(shield?.style.getPropertyValue('translate')).toBe('');
 });
 
+test('a destroyed robot and its broken overlay do not glide when moved', async () => {
+  const { map, bot } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  bot.destroyed = true;
+  await tick();
+  moveBot(map, bot);
+  await tick();
+  const robot = container.querySelector<HTMLElement>('.robot_destroyed');
+  expect(robot?.closest('td')?.cellIndex).toBe(4);
+  expect(robot?.style.transition).toBe('');
+  expect(robot?.style.getPropertyValue('translate')).toBe('');
+  const broken = container.querySelector<HTMLElement>('.broken');
+  expect(broken?.style.transition).toBe('');
+  expect(broken?.style.getPropertyValue('translate')).toBe('');
+});
+
 test('no glide with reduced motion', async () => {
   const { map, bot } = setup();
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} }));
