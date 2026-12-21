@@ -42,7 +42,7 @@ All effects go through `Sound.play(event, override?)` in `src/lib/sound.svelte.t
 | `shield` | `sfx/shield.wav` | `shieldSound` | `setShieldListener` / `notifyShield` |
 | `explosion` | `sfx/explosion.wav` | `explosionSound` | `setExplosionListener` / `notifyExplosion` |
 
-The listeners for the new events are wired in `App.svelte`. Game code calls the matching `notify*` helper where the event happens.
+The listeners for the new events are wired in `App.svelte`. The `notify*` helpers are hook points only: no game code calls them yet, so these clips do not play until later changes fire them where the events happen.
 
 ### Volume
 
