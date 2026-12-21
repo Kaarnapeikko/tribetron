@@ -8,6 +8,7 @@ import { createRobotRegistry } from '../lib/robots/registry';
 import { createTeam } from '../lib/team';
 import type { Robot } from '../lib/robots/robot.svelte';
 import BattleBoard from './BattleBoard.svelte';
+import sassSource from '../tribetron.sass?raw';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -88,6 +89,23 @@ test('an overlay appearing without a move does not glide', async () => {
   expect(shield?.style.getPropertyValue('translate')).toBe('');
 });
 
+test('a destroyed robot and its broken overlay do not glide when moved', async () => {
+  const { map, bot } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  bot.destroyed = true;
+  await tick();
+  moveBot(map, bot);
+  await tick();
+  const robot = container.querySelector<HTMLElement>('.robot_destroyed');
+  expect(robot?.closest('td')?.cellIndex).toBe(4);
+  expect(robot?.style.transition).toBe('');
+  expect(robot?.style.getPropertyValue('translate')).toBe('');
+  const broken = container.querySelector<HTMLElement>('.broken');
+  expect(broken?.style.transition).toBe('');
+  expect(broken?.style.getPropertyValue('translate')).toBe('');
+});
+
 test('no glide with reduced motion', async () => {
   const { map, bot } = setup();
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} }));
@@ -150,4 +168,38 @@ test('status animation classes follow the robot flags', async () => {
   await tick();
   expect(container.querySelector('.shield')?.classList.contains('shield_pulse')).toBe(true);
   expect(container.querySelector('.robot')?.classList.contains('hack_glitch')).toBe(true);
+});
+
+test('explosions and nukes get timed animation durations and a nuke shakes the board', async () => {
+  const { map } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  const area = map.getAreaByCoord(createCoord(3, 1))!;
+  area.setExplosion(true);
+  await tick();
+  const explosion = container.querySelector<HTMLElement>('.explosion');
+  expect(explosion?.style.getPropertyValue('--fx-ms')).toMatch(/^\d+(\.\d+)?ms$/);
+  expect(container.querySelector('table.nuke_active')).toBeNull();
+  area.setExplosion(false, true);
+  await tick();
+  expect(container.querySelector('table.nuke_active')).not.toBeNull();
+  expect(container.querySelector('.nuke')).not.toBeNull();
+});
+
+test('a destroyed robot gets the destroy animation class before the broken sprite', async () => {
+  const { map, bot } = setup();
+  const { container } = render(BattleBoard, { map });
+  await tick();
+  bot.destroyed = true;
+  await tick();
+  expect(container.querySelector('.robot.robot_destroyed')).not.toBeNull();
+  expect(container.querySelector('.broken')).not.toBeNull();
+});
+
+test('the destroy animation never hides the destroyed robot sprite', () => {
+  const sass = sassSource;
+  const rule = /^\.robot_destroyed\n((?: {2}.*\n)+)/m.exec(sass)?.[1] ?? '';
+  expect(rule).not.toMatch(/forwards|both/);
+  const frames = /@keyframes bot-destroy\n((?: {2,}.*\n)+)/.exec(sass)?.[1] ?? '';
+  expect(frames).not.toMatch(/opacity:\s*0/);
 });
