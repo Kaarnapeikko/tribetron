@@ -709,10 +709,10 @@ div.projectile-cannoneer
 
 // Destruction, explosion and nuke animations. Durations come from --fx-ms (game speed scaled, zero under reduced motion in JS).
 .robot_destroyed
-  animation: bot-destroy var(--fx-ms, 400ms) ease-in forwards
+  animation: bot-destroy var(--fx-ms, 400ms) ease-in
 
 .broken
-  animation: bot-broken-in var(--fx-ms, 500ms) ease-out
+  animation: bot-broken-in var(--fx-ms, 500ms) ease-out backwards
 
 .explosion
   transform-origin: 50% 50%
@@ -727,7 +727,7 @@ div.projectile-cannoneer
 
 @keyframes bot-destroy
   0%
-    opacity: 1
+    filter: brightness(2)
     translate: 0 0
   20%
     translate: -3px 0
@@ -738,7 +738,7 @@ div.projectile-cannoneer
   80%
     translate: 2px 0
   100%
-    opacity: 0
+    filter: brightness(1)
     translate: 0 0
 
 @keyframes bot-broken-in

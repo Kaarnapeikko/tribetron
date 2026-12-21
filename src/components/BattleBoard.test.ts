@@ -8,6 +8,7 @@ import { createRobotRegistry } from '../lib/robots/registry';
 import { createTeam } from '../lib/team';
 import type { Robot } from '../lib/robots/robot.svelte';
 import BattleBoard from './BattleBoard.svelte';
+import sassSource from '../tribetron.sass?raw';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -176,4 +177,12 @@ test('a destroyed robot gets the destroy animation class before the broken sprit
   await tick();
   expect(container.querySelector('.robot.robot_destroyed')).not.toBeNull();
   expect(container.querySelector('.broken')).not.toBeNull();
+});
+
+test('the destroy animation never hides the destroyed robot sprite', () => {
+  const sass = sassSource;
+  const rule = /^\.robot_destroyed\n((?: {2}.*\n)+)/m.exec(sass)?.[1] ?? '';
+  expect(rule).not.toMatch(/forwards|both/);
+  const frames = /@keyframes bot-destroy\n((?: {2,}.*\n)+)/.exec(sass)?.[1] ?? '';
+  expect(frames).not.toMatch(/opacity:\s*0/);
 });
