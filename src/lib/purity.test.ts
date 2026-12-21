@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-// graphics.ts and saveload.ts are the intended browser boundary (DOM and localStorage).
-const sources = import.meta.glob<string>(['./*.ts', '!./*.test.ts', '!./testdoubles.ts', '!./graphics.ts', '!./saveload.ts'], {
+// graphics.ts, saveload.ts and settings.ts (audio volumes) are the intended browser boundary (DOM and localStorage).
+const sources = import.meta.glob<string>(['./*.ts', '!./*.test.ts', '!./testdoubles.ts', '!./graphics.ts', '!./saveload.ts', '!./settings.ts'], {
   eager: true,
   query: '?raw',
   import: 'default',

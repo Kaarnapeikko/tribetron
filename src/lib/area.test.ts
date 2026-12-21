@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createArea, createCoord, createMap, EXPLOSION_MS, explosionBaseMs, setMoveListener } from './area.svelte';
+import { createArea, createCoord, createMap, EXPLOSION_MS, explosionBaseMs, notifyDestroyed, notifyExplosion, notifyHeal, notifyShield, notifyStun, setDestroyedListener, setExplosionListener, setHealListener, setMoveListener, setShieldListener, setStunListener } from './area.svelte';
 import { createTrap, Mine } from './trap';
 import { fakeRobot } from './testdoubles';
 
@@ -103,6 +103,26 @@ describe('Testing Areas and Map', () => {
       expect(listener).toHaveBeenCalledOnce();
     } finally {
       setMoveListener(undefined);
+    }
+  });
+
+  it('routes destroyed, heal, stun, shield and explosion to their listeners', () => {
+    const bot = fakeRobot();
+    const pairs = [
+      [setDestroyedListener, notifyDestroyed],
+      [setHealListener, notifyHeal],
+      [setStunListener, notifyStun],
+      [setShieldListener, notifyShield],
+      [setExplosionListener, notifyExplosion],
+    ] as const;
+    for (const [set, notify] of pairs) {
+      const listener = vi.fn();
+      set(listener);
+      notify(bot);
+      expect(listener).toHaveBeenCalledExactlyOnceWith(bot);
+      set(undefined);
+      notify(bot);
+      expect(listener).toHaveBeenCalledOnce();
     }
   });
 

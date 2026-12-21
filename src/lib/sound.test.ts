@@ -1,5 +1,8 @@
-import { expect, test, vi } from 'vitest';
-import { DEFAULT_ATTACK_SOUND, DEFAULT_MOVE_SOUND, SOUND_OFF_IMG, SOUND_ON_IMG, Sound } from './sound.svelte';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { resetAudioSettings } from './settings';
+import { DEFAULT_ATTACK_SOUND, DEFAULT_MOVE_SOUND, DEFAULT_SOUNDS, type SoundEvent, SOUND_OFF_IMG, SOUND_ON_IMG, Sound } from './sound.svelte';
+
+beforeEach(() => resetAudioSettings());
 
 function setup() {
   const audio = { currentTime: 0, play: vi.fn(), pause: vi.fn() };
@@ -29,7 +32,11 @@ test('second toggle pauses and rewinds', () => {
 });
 
 function setupEffects() {
-  const effect = { currentTime: 0, play: vi.fn(() => Promise.resolve()), pause: vi.fn() };
+  const effect: { currentTime: number; volume?: number; play: () => Promise<void>; pause: () => void } = {
+    currentTime: 0,
+    play: vi.fn(() => Promise.resolve()),
+    pause: vi.fn(),
+  };
   const createEffect = vi.fn(() => effect);
   const sound = new Sound(() => effect, createEffect);
   return { effect, createEffect, sound };
@@ -79,4 +86,41 @@ test('playMove swallows rejected play promises', async () => {
   sound.toggleEffects();
   expect(() => sound.playMove()).not.toThrow();
   await Promise.resolve();
+});
+
+const events = Object.keys(DEFAULT_SOUNDS) as SoundEvent[];
+
+test.each(events)('play(%s) uses the default clip only when effects are on', (event) => {
+  const { sound, createEffect } = setupEffects();
+  sound.play(event);
+  expect(createEffect).not.toHaveBeenCalled();
+  sound.toggleEffects();
+  sound.play(event);
+  expect(createEffect).toHaveBeenCalledExactlyOnceWith(DEFAULT_SOUNDS[event]);
+});
+
+test('play uses a robot override', () => {
+  const { sound, createEffect } = setupEffects();
+  sound.toggleEffects();
+  sound.play('explosion', 'sfx/boom.wav');
+  expect(createEffect).toHaveBeenCalledWith('sfx/boom.wav');
+});
+
+test('effects volume is applied to effect audio and persisted', () => {
+  const { sound, effect } = setupEffects();
+  sound.toggleEffects();
+  sound.setEffectsVolume(0.25);
+  sound.play('heal');
+  expect(effect.volume).toBe(0.25);
+  expect(new Sound(() => effect).effectsVolume).toBe(0.25);
+});
+
+test('music volume is applied on first toggle and live afterwards', () => {
+  const { sound, audio } = setup() as ReturnType<typeof setup> & { audio: { volume?: number } };
+  sound.setMusicVolume(0.3);
+  sound.toggle();
+  expect(audio.volume).toBe(0.3);
+  sound.setMusicVolume(0.9);
+  expect(audio.volume).toBe(0.9);
+  expect(sound.musicVolume).toBe(0.9);
 });

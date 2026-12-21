@@ -2,6 +2,7 @@ import type { Campaign } from './campaign';
 import { loadCampaign } from './campaign';
 import { loadPlayer, type Player } from './player';
 import { savedCampaignSchema, savedPlayerSchema } from './schemas';
+import { persistAudioSettings } from './settings';
 import type { RobotFactory } from './types';
 
 export const SAVENAME_PLAYER = 'tribetronSave.player';
@@ -12,6 +13,8 @@ export const CURRENT_SAVE_VERSION = 2;
 /** Saves the player and campaign. Mirrors legacy: clears storage, then writes both keys. */
 export function save(player: Player, campaign: Campaign): void {
   localStorage.clear();
+  // Audio settings share localStorage; rewrite them so a new game does not reset the volumes.
+  persistAudioSettings();
   const seen: unknown[] = [];
   const playerJson = JSON.stringify(
     { saveVersion: CURRENT_SAVE_VERSION, ...player },

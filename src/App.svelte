@@ -8,7 +8,15 @@
   import { graphics } from './lib/graphics';
   import { Router, setRouter } from './lib/router.svelte';
   import { Session, setSession } from './lib/session.svelte';
-  import { setAttackListener, setMoveListener } from './lib/area.svelte';
+  import {
+    setAttackListener,
+    setDestroyedListener,
+    setExplosionListener,
+    setHealListener,
+    setMoveListener,
+    setShieldListener,
+    setStunListener,
+  } from './lib/area.svelte';
   import { Sound } from './lib/sound.svelte';
   import Battle from './screens/Battle.svelte';
   import BotInfo from './screens/BotInfo.svelte';
@@ -50,7 +58,17 @@
     router.start();
     setMoveListener((robot) => sound.playMove(robot.type.moveSound));
     setAttackListener((robot) => sound.playAttack(robot.type.attackSound));
+    setDestroyedListener((robot) => sound.play('destroyed', robot.type.destroyedSound));
+    setHealListener((robot) => sound.play('heal', robot.type.healSound));
+    setStunListener((robot) => sound.play('stun', robot.type.stunSound));
+    setShieldListener((robot) => sound.play('shield', robot.type.shieldSound));
+    setExplosionListener((robot) => sound.play('explosion', robot.type.explosionSound));
     return () => {
+      setExplosionListener(undefined);
+      setShieldListener(undefined);
+      setStunListener(undefined);
+      setHealListener(undefined);
+      setDestroyedListener(undefined);
       setAttackListener(undefined);
       setMoveListener(undefined);
       router.dispose();

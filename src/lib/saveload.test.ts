@@ -81,7 +81,8 @@ describe('saveload', () => {
 
     save(player, campaign);
 
-    expect(Object.keys(localStorage).sort()).toEqual([SAVENAME_CAMPAIGN, SAVENAME_PLAYER]);
+    // The audio settings key is rewritten after the clear so volumes survive a save.
+    expect(Object.keys(localStorage).sort()).toEqual([SAVENAME_CAMPAIGN, SAVENAME_PLAYER, 'tribetronSettings.audio']);
     expect(JSON.parse(localStorage.getItem(SAVENAME_PLAYER) ?? '').saveVersion).toEqual(
       CURRENT_SAVE_VERSION,
     );
