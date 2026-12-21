@@ -27,5 +27,5 @@
   }
 </script>
 
-<button class="btn btn-tribetron" onclick={() => change(decreaseSpeed)} disabled={!canDecrease}>- Speed</button>
-<button class="btn btn-tribetron" onclick={() => change(increaseSpeed)} disabled={!canIncrease}>+ Speed</button>
+<button class="btn btn-tribetron" data-sound="speed" onclick={() => change(decreaseSpeed)} disabled={!canDecrease}>- Speed</button>
+<button class="btn btn-tribetron" data-sound="speed" onclick={() => change(increaseSpeed)} disabled={!canIncrease}>+ Speed</button>

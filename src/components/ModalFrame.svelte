@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import { fade, scale } from 'svelte/transition';
   import { scaledMotionDuration } from '../lib/actions';
+  import { getSound } from '../lib/sound.svelte';
 
   interface Props {
     small?: boolean;
@@ -15,13 +16,18 @@
 
   let { small = false, label = 'Dialog', onclose, children }: Props = $props();
   let dialog: HTMLDivElement;
+  const sound = getSound();
 
   const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
   onMount(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog.focus();
-    return () => previous?.focus();
+    sound?.play('modalOpen');
+    return () => {
+      sound?.play('modalClose');
+      previous?.focus();
+    };
   });
 
   function onkeydown(event: KeyboardEvent): void {

@@ -41,8 +41,15 @@ All effects go through `Sound.play(event, override?)` in `src/lib/sound.svelte.t
 | `stun` | `sfx/stun.wav` | `stunSound` | `setStunListener` / `notifyStun` |
 | `shield` | `sfx/shield.wav` | `shieldSound` | `setShieldListener` / `notifyShield` |
 | `explosion` | `sfx/explosion.wav` | `explosionSound` | `setExplosionListener` / `notifyExplosion` |
+| `click` | `sfx/click.wav` | none | document click listener in `App.svelte` |
+| `hover` | `sfx/hover.wav` | none | document mouseover listener in `App.svelte` |
+| `modalOpen` | `sfx/modal-open.wav` | none | `ModalFrame` mount |
+| `modalClose` | `sfx/modal-close.wav` | none | `ModalFrame` unmount |
+| `speed` | `sfx/speed.wav` | none | `SpeedButtons` (`data-sound="speed"`) |
 
 The listeners for the new events are wired in `App.svelte`. The `notify*` helpers are hook points only: no game code calls them yet, so these clips do not play until later changes fire them where the events happen.
+
+UI sounds: `App.svelte` listens on the document, so every enabled `<button>` plays `click` on click and `hover` when the pointer enters it. A button can set `data-sound="speed"` (or another event name) to play that clip instead of `click`, or `data-sound="none"` to stay silent. `ModalFrame` finds the app `Sound` through `getSound()` and plays nothing when rendered outside `App`.
 
 ### Volume
 
@@ -50,7 +57,7 @@ The sound controls have separate Music and Effects sliders (0 to 1, defaults 0.5
 
 ### Asset sourcing and license
 
-Clips live in `public/sfx/` and must be CC0 or generated. `destroyed`, `heal`, `stun`, `shield` and `explosion` are synthesized by `scripts/gen-sfx.mjs` (`node scripts/gen-sfx.mjs`, no dependencies, mono 8-bit 11025 Hz WAV, 4 to 9 kB each). They are original output of that script and are dedicated to the public domain under CC0 1.0. `move.wav` and `attack.wav` are the existing clips, unchanged.
+Clips live in `public/sfx/` and must be CC0 or generated. `destroyed`, `heal`, `stun`, `shield`, `explosion`, `click`, `hover`, `modal-open`, `modal-close` and `speed` are synthesized by `scripts/gen-sfx.mjs` (`node scripts/gen-sfx.mjs`, no dependencies, mono 8-bit 11025 Hz WAV, 0.4 to 9 kB each). They are original output of that script and are dedicated to the public domain under CC0 1.0. `move.wav` and `attack.wav` are the existing clips, unchanged.
 
 ## Deployment
 

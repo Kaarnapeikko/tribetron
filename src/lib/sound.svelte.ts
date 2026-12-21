@@ -1,3 +1,4 @@
+import { getContext, setContext } from 'svelte';
 import { getEffectsVolume, getMusicVolume, setEffectsVolume, setMusicVolume } from './settings';
 
 export interface AudioLike {
@@ -13,7 +14,7 @@ export const SOUND_OFF_IMG = 'img/soundOff.png';
 export const DEFAULT_MOVE_SOUND = 'sfx/move.wav';
 export const DEFAULT_ATTACK_SOUND = 'sfx/attack.wav';
 
-export type SoundEvent = 'move' | 'attack' | 'destroyed' | 'heal' | 'stun' | 'shield' | 'explosion';
+export type SoundEvent = 'move' | 'attack' | 'destroyed' | 'heal' | 'stun' | 'shield' | 'explosion' | 'click' | 'hover' | 'modalOpen' | 'modalClose' | 'speed';
 
 /** Default clip per event, relative to public/. A robot type can override each one. */
 export const DEFAULT_SOUNDS: Record<SoundEvent, string> = {
@@ -24,7 +25,23 @@ export const DEFAULT_SOUNDS: Record<SoundEvent, string> = {
   stun: 'sfx/stun.wav',
   shield: 'sfx/shield.wav',
   explosion: 'sfx/explosion.wav',
+  click: 'sfx/click.wav',
+  hover: 'sfx/hover.wav',
+  modalOpen: 'sfx/modal-open.wav',
+  modalClose: 'sfx/modal-close.wav',
+  speed: 'sfx/speed.wav',
 };
+
+export const SOUND_KEY = Symbol('sound');
+
+export function setSound(sound: Sound): void {
+  setContext(SOUND_KEY, sound);
+}
+
+/** The app Sound, or undefined when a component is rendered outside App. */
+export function getSound(): Sound | undefined {
+  return getContext<Sound | undefined>(SOUND_KEY);
+}
 
 /** Port of SoundController. The audio element is created on the first toggle. */
 export class Sound {

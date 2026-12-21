@@ -92,6 +92,46 @@ clips.explosion = (() => {
   });
 })();
 
+clips.click = (() => {
+  let phase = 0;
+  return synth(0.05, (t, p) => {
+    phase += (2 * Math.PI * 900) / RATE;
+    return 0.5 * square(phase) * (1 - p) ** 2;
+  });
+})();
+
+clips.hover = (() => {
+  let phase = 0;
+  return synth(0.03, (t, p) => {
+    phase += (2 * Math.PI * 1500) / RATE;
+    return 0.25 * Math.sin(phase) * Math.sin(Math.PI * p);
+  });
+})();
+
+clips['modal-open'] = (() => {
+  let phase = 0;
+  return synth(0.15, (t, p) => {
+    phase += (2 * Math.PI * (350 + 450 * p)) / RATE;
+    return 0.45 * Math.sin(phase) * Math.sin(Math.PI * p);
+  });
+})();
+
+clips['modal-close'] = (() => {
+  let phase = 0;
+  return synth(0.15, (t, p) => {
+    phase += (2 * Math.PI * (800 - 450 * p)) / RATE;
+    return 0.45 * Math.sin(phase) * Math.sin(Math.PI * p);
+  });
+})();
+
+clips.speed = (() => {
+  let phase = 0;
+  return synth(0.12, (t, p) => {
+    phase += (2 * Math.PI * (p < 0.5 ? 600 : 900)) / RATE;
+    return 0.4 * square(phase) * Math.min(1, (1 - p) * 3) * Math.min(1, p * 40);
+  });
+})();
+
 mkdirSync(outDir, { recursive: true });
 for (const [name, samples] of Object.entries(clips)) {
   const file = join(outDir, `${name}.wav`);

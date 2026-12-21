@@ -17,7 +17,7 @@
     setShieldListener,
     setStunListener,
   } from './lib/area.svelte';
-  import { Sound } from './lib/sound.svelte';
+  import { Sound, setSound, type SoundEvent } from './lib/sound.svelte';
   import Battle from './screens/Battle.svelte';
   import BotInfo from './screens/BotInfo.svelte';
   import Chess from './screens/Chess.svelte';
@@ -53,10 +53,29 @@
     () => new Audio(import.meta.env.BASE_URL + 'Tribetron.mp3'),
     (src) => new Audio(import.meta.env.BASE_URL + src),
   );
+  setSound(sound);
   const title = 'Tribetron';
+
+  /** The enabled button under an event target, or null. data-sound="none" opts out, any other value names the click event. */
+  function soundButton(target: EventTarget | null): HTMLButtonElement | null {
+    const button = target instanceof Element ? target.closest('button') : null;
+    return button && !button.disabled && button.dataset.sound !== 'none' ? button : null;
+  }
+
+  function onDocumentClick(event: MouseEvent): void {
+    const button = soundButton(event.target);
+    if (button) sound.play((button.dataset.sound as SoundEvent | undefined) ?? 'click');
+  }
+
+  function onDocumentOver(event: MouseEvent): void {
+    const button = soundButton(event.target);
+    if (button && !(event.relatedTarget instanceof Node && button.contains(event.relatedTarget))) sound.play('hover');
+  }
 
   onMount(() => {
     router.start();
+    document.addEventListener('click', onDocumentClick);
+    document.addEventListener('mouseover', onDocumentOver);
     setMoveListener((robot) => sound.playMove(robot.type.moveSound));
     setAttackListener((robot) => sound.playAttack(robot.type.attackSound));
     setDestroyedListener((robot) => sound.play('destroyed', robot.type.destroyedSound));
@@ -65,6 +84,8 @@
     setShieldListener((robot) => sound.play('shield', robot.type.shieldSound));
     setExplosionListener((robot) => sound.play('explosion', robot.type.explosionSound));
     return () => {
+      document.removeEventListener('click', onDocumentClick);
+      document.removeEventListener('mouseover', onDocumentOver);
       setExplosionListener(undefined);
       setShieldListener(undefined);
       setStunListener(undefined);

@@ -2,6 +2,7 @@ import { createRawSnippet } from 'svelte';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { expect, test, vi } from 'vitest';
 import ModalFrame from './ModalFrame.svelte';
+import { SOUND_KEY } from '../lib/sound.svelte';
 
 const children = createRawSnippet(() => ({
   render: () => '<div><button>First</button><button>Last</button></div>',
@@ -43,4 +44,13 @@ test('ModalFrame restores focus to the previous element on unmount', () => {
   unmount();
   expect(document.activeElement).toBe(trigger);
   trigger.remove();
+});
+
+test('ModalFrame plays modalOpen on mount and modalClose on unmount', () => {
+  const play = vi.fn();
+  const context = new Map([[SOUND_KEY, { play }]]);
+  const { unmount } = render(ModalFrame, { props: { children }, context });
+  expect(play).toHaveBeenCalledExactlyOnceWith('modalOpen');
+  unmount();
+  expect(play).toHaveBeenLastCalledWith('modalClose');
 });
