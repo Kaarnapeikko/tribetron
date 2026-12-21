@@ -52,6 +52,30 @@ export function setExplosionListener(listener: RobotListener | undefined): void 
   eventListeners.explosion = listener;
 }
 
+/** Called with the loot the player just picked up. Set by the UI to play pickup sounds. */
+let lootListener: ((loot: Loot) => void) | undefined;
+
+export function setLootListener(listener: ((loot: Loot) => void) | undefined): void {
+  lootListener = listener;
+}
+
+export function notifyLoot(loot: Loot): void {
+  lootListener?.(loot);
+}
+
+export type ShopEvent = 'buy' | 'sell' | 'repair' | 'noMoney';
+
+/** Called after a shop action succeeds, or when the player cannot afford it. */
+let shopListener: ((kind: ShopEvent) => void) | undefined;
+
+export function setShopListener(listener: ((kind: ShopEvent) => void) | undefined): void {
+  shopListener = listener;
+}
+
+export function notifyShop(kind: ShopEvent): void {
+  shopListener?.(kind);
+}
+
 export function notifyDestroyed(robot: Robot): void {
   eventListeners.destroyed?.(robot);
 }

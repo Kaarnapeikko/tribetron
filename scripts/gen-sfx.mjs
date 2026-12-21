@@ -92,6 +92,62 @@ clips.explosion = (() => {
   });
 })();
 
+/** Plays a list of [frequency, startSeconds] notes as decaying sine tones. */
+function notes(seconds, list, noteLength, decay = 6) {
+  return synth(seconds, (t) => {
+    let v = 0;
+    for (const [freq, start] of list) {
+      const dt = t - start;
+      if (dt >= 0 && dt < noteLength) v += 0.5 * Math.sin(2 * Math.PI * freq * dt) * Math.exp(-decay * dt);
+    }
+    return v;
+  });
+}
+
+// Loot pickups: money is a short two-note coin chime, treasure a longer rising arpeggio.
+clips['pickup-money'] = notes(0.25, [[988, 0], [1319, 0.07]], 0.2, 12);
+clips['pickup-treasure'] = notes(0.6, [[523, 0], [659, 0.08], [784, 0.16], [1047, 0.24], [1319, 0.32]], 0.3, 5);
+
+// Toolkit: a few ratchet clicks (noise bursts) over a low square tone.
+clips['pickup-toolkit'] = (() => {
+  const noise = makeNoise();
+  let phase = 0;
+  return synth(0.3, (t, p) => {
+    const gate = (t * 20) % 1 < 0.3 ? 1 : 0;
+    phase += (2 * Math.PI * 140) / RATE;
+    return gate * (0.45 * noise() + 0.3 * square(phase)) * (1 - p);
+  });
+})();
+
+// Shop: buy is a cash-register ding, sell descends, repair is a rising ratchet.
+clips.buy = notes(0.4, [[1568, 0], [2093, 0.06]], 0.35, 9);
+clips.sell = (() => {
+  let phase = 0;
+  return synth(0.3, (t, p) => {
+    phase += (2 * Math.PI * (880 - 560 * p)) / RATE;
+    return 0.5 * Math.sin(phase) * Math.min(1, p * 10) * (1 - p);
+  });
+})();
+clips.repair = (() => {
+  const noise = makeNoise();
+  let phase = 0;
+  return synth(0.45, (t, p) => {
+    const gate = (t * (14 + 14 * p)) % 1 < 0.35 ? 1 : 0;
+    phase += (2 * Math.PI * (200 + 400 * p)) / RATE;
+    return gate * (0.3 * noise() + 0.4 * square(phase)) * (1 - 0.4 * p);
+  });
+})();
+
+// Not enough money: a low double buzz.
+clips['no-money'] = (() => {
+  let phase = 0;
+  return synth(0.35, (t, p) => {
+    phase += (2 * Math.PI * 110) / RATE;
+    const gate = (t * 8) % 1 < 0.6 ? 1 : 0;
+    return 0.5 * square(phase) * gate * (1 - p * 0.5);
+  });
+})();
+
 mkdirSync(outDir, { recursive: true });
 for (const [name, samples] of Object.entries(clips)) {
   const file = join(outDir, `${name}.wav`);

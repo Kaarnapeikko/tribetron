@@ -13,11 +13,14 @@
     setDestroyedListener,
     setExplosionListener,
     setHealListener,
+    setLootListener,
     setMoveListener,
     setShieldListener,
+    setShopListener,
     setStunListener,
   } from './lib/area.svelte';
   import { Sound } from './lib/sound.svelte';
+  import type { SoundEvent } from './lib/sound.svelte';
   import Battle from './screens/Battle.svelte';
   import BotInfo from './screens/BotInfo.svelte';
   import Chess from './screens/Chess.svelte';
@@ -64,7 +67,19 @@
     setStunListener((robot) => sound.play('stun', robot.type.stunSound));
     setShieldListener((robot) => sound.play('shield', robot.type.shieldSound));
     setExplosionListener((robot) => sound.play('explosion', robot.type.explosionSound));
+    setLootListener((loot) => {
+      const events: Record<string, SoundEvent> = {
+        treasure: 'pickupTreasure',
+        money: 'pickupMoney',
+        toolkit: 'pickupToolkit',
+      };
+      const event = events[loot.cssName];
+      if (event) sound.play(event);
+    });
+    setShopListener((kind) => sound.play(kind));
     return () => {
+      setShopListener(undefined);
+      setLootListener(undefined);
       setExplosionListener(undefined);
       setShieldListener(undefined);
       setStunListener(undefined);

@@ -41,8 +41,15 @@ All effects go through `Sound.play(event, override?)` in `src/lib/sound.svelte.t
 | `stun` | `sfx/stun.wav` | `stunSound` | `setStunListener` / `notifyStun` |
 | `shield` | `sfx/shield.wav` | `shieldSound` | `setShieldListener` / `notifyShield` |
 | `explosion` | `sfx/explosion.wav` | `explosionSound` | `setExplosionListener` / `notifyExplosion` |
+| `pickupTreasure` | `sfx/pickup-treasure.wav` | n/a | `setLootListener` / `notifyLoot` |
+| `pickupMoney` | `sfx/pickup-money.wav` | n/a | `setLootListener` / `notifyLoot` |
+| `pickupToolkit` | `sfx/pickup-toolkit.wav` | n/a | `setLootListener` / `notifyLoot` |
+| `buy` | `sfx/buy.wav` | n/a | `setShopListener` / `notifyShop('buy')` |
+| `sell` | `sfx/sell.wav` | n/a | `setShopListener` / `notifyShop('sell')` |
+| `repair` | `sfx/repair.wav` | n/a | `setShopListener` / `notifyShop('repair')` |
+| `noMoney` | `sfx/no-money.wav` | n/a | `setShopListener` / `notifyShop('noMoney')` |
 
-The listeners for the new events are wired in `App.svelte`. The `notify*` helpers are hook points only: no game code calls them yet, so these clips do not play until later changes fire them where the events happen.
+The listeners are wired in `App.svelte`. `notifyLoot` is called when the player picks up loot in a venture (`venture.svelte.ts`) and `App.svelte` maps the loot's `cssName` (`treasure`, `money`, `toolkit`) to the pickup events. `notifyShop` is called from `Session.buyBot`, `sellBot` and `repairBot`. `noMoney` plays when a purchase or a repair fails because the player cannot afford it. The `destroyed`, `heal`, `stun`, `shield` and `explosion` `notify*` helpers are still hook points only: no game code calls them yet.
 
 ### Volume
 
@@ -50,7 +57,7 @@ The sound controls have separate Music and Effects sliders (0 to 1, defaults 0.5
 
 ### Asset sourcing and license
 
-Clips live in `public/sfx/` and must be CC0 or generated. `destroyed`, `heal`, `stun`, `shield` and `explosion` are synthesized by `scripts/gen-sfx.mjs` (`node scripts/gen-sfx.mjs`, no dependencies, mono 8-bit 11025 Hz WAV, 4 to 9 kB each). They are original output of that script and are dedicated to the public domain under CC0 1.0. `move.wav` and `attack.wav` are the existing clips, unchanged.
+Clips live in `public/sfx/` and must be CC0 or generated. `destroyed`, `heal`, `stun`, `shield`, `explosion` and the loot and shop clips (`pickup-treasure`, `pickup-money`, `pickup-toolkit`, `buy`, `sell`, `repair`, `no-money`) are synthesized by `scripts/gen-sfx.mjs` (`node scripts/gen-sfx.mjs`, no dependencies, mono 8-bit 11025 Hz WAV, 3 to 9 kB each). They are original output of that script and are dedicated to the public domain under CC0 1.0. `move.wav` and `attack.wav` are the existing clips, unchanged.
 
 ## Deployment
 

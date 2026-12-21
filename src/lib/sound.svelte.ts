@@ -13,7 +13,21 @@ export const SOUND_OFF_IMG = 'img/soundOff.png';
 export const DEFAULT_MOVE_SOUND = 'sfx/move.wav';
 export const DEFAULT_ATTACK_SOUND = 'sfx/attack.wav';
 
-export type SoundEvent = 'move' | 'attack' | 'destroyed' | 'heal' | 'stun' | 'shield' | 'explosion';
+export type SoundEvent =
+  | 'move'
+  | 'attack'
+  | 'destroyed'
+  | 'heal'
+  | 'stun'
+  | 'shield'
+  | 'explosion'
+  | 'pickupTreasure'
+  | 'pickupMoney'
+  | 'pickupToolkit'
+  | 'buy'
+  | 'sell'
+  | 'repair'
+  | 'noMoney';
 
 /** Default clip per event, relative to public/. A robot type can override each one. */
 export const DEFAULT_SOUNDS: Record<SoundEvent, string> = {
@@ -24,6 +38,13 @@ export const DEFAULT_SOUNDS: Record<SoundEvent, string> = {
   stun: 'sfx/stun.wav',
   shield: 'sfx/shield.wav',
   explosion: 'sfx/explosion.wav',
+  pickupTreasure: 'sfx/pickup-treasure.wav',
+  pickupMoney: 'sfx/pickup-money.wav',
+  pickupToolkit: 'sfx/pickup-toolkit.wav',
+  buy: 'sfx/buy.wav',
+  sell: 'sfx/sell.wav',
+  repair: 'sfx/repair.wav',
+  noMoney: 'sfx/no-money.wav',
 };
 
 /** Port of SoundController. The audio element is created on the first toggle. */

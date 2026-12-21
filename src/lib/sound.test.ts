@@ -124,3 +124,11 @@ test('music volume is applied on first toggle and live afterwards', () => {
   expect(audio.volume).toBe(0.9);
   expect(sound.musicVolume).toBe(0.9);
 });
+
+const clips = import.meta.glob('/public/sfx/*.wav', { query: '?url', import: 'default' });
+
+test('every default clip exists in public/sfx', () => {
+  for (const clip of Object.values(DEFAULT_SOUNDS)) {
+    expect(Object.keys(clips), clip).toContain('/public/' + clip);
+  }
+});
