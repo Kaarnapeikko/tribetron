@@ -1,4 +1,4 @@
-import { createCoord, createMap, notifyAttack } from './area.svelte';
+import { createCoord, createMap, notifyAttack, notifyLoot } from './area.svelte';
 import type { Area, AreaMap } from './area.svelte';
 import { createGameState } from './game.svelte';
 import type { GameState } from './game.svelte';
@@ -127,6 +127,7 @@ export class Venture {
     const loot = lootArea.loot;
     if (!loot) return;
     loot.pickup(this.player);
+    notifyLoot(loot);
     this.displayMessage(loot.pickupMessage);
     if (loot.goal) this.ventureOver = true;
     else lootArea.setLoot(null);

@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
+import { setLootListener } from './area.svelte';
 import { noGraphics } from './robots/graphics';
 import { createRobotRegistry } from './robots/registry';
 import { Session } from './session.svelte';
@@ -100,4 +101,15 @@ test('maps arrow keys to directions', () => {
   expect(Venture.direction('ArrowLeft')).toEqual([-1, 0]);
   expect(Venture.direction('ArrowDown')).toEqual([0, 1]);
   expect(Venture.direction('a')).toBeUndefined();
+});
+
+test('picking up loot notifies the loot listener with that loot', () => {
+  const seen: string[] = [];
+  setLootListener((loot) => seen.push(loot.cssName));
+  try {
+    venture.playerMove(2, 1);
+  } finally {
+    setLootListener(undefined);
+  }
+  expect(seen).toEqual(['money']);
 });

@@ -1,3 +1,4 @@
+import { notifyShop } from './area.svelte';
 import { createCampaign, fetchCampaign, fetchScenario, getCampaign, reset as resetCampaign, setLoadedScenario } from './campaign';
 import type { Campaign } from './campaign';
 import { getAbilitiesByLevel } from './abilities';
@@ -234,10 +235,14 @@ export class Session {
     if (!player) throw new Error('No player');
     if ((type.levelRequirement ?? 0) > player.level) throw new Error('Player level too low');
     if (this.maxRoster <= player.team.robots.length) throw new Error('Already at full team size');
-    if (this.money < (type.price ?? 0)) throw new Error('Can`t afford');
+    if (this.money < (type.price ?? 0)) {
+      notifyShop('noMoney');
+      throw new Error('Can`t afford');
+    }
     player.team.addBot(this.deps.registry.createRobot(type));
     this.setMoney(this.money - (type.price ?? 0));
     this.roster = [...player.team.robots];
+    notifyShop('buy');
   }
 
   sellBot(bot: Robot): void {
@@ -247,13 +252,19 @@ export class Session {
     player.team.removeBot(bot);
     this.setMoney(this.money + price);
     this.roster = [...player.team.robots];
+    notifyShop('sell');
   }
 
   repairBot(bot: Robot): void {
     const price = repairPrice(bot);
-    if (this.money < price || bot.currentHealth >= bot.type.maxHealth) return;
+    if (bot.currentHealth >= bot.type.maxHealth) return;
+    if (this.money < price) {
+      notifyShop('noMoney');
+      return;
+    }
     bot.currentHealth = bot.type.maxHealth;
     this.setMoney(this.money - price);
+    notifyShop('repair');
   }
 
   /** Pays a reward to the player, as the legacy mini-games did with `Player.getPlayer().money += reward`. */
